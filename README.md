@@ -7,6 +7,24 @@ conditions, tableaux dynamiques, paramètres) et de l'enregistrer dans la colonn
 `ksga_emailtemplate`. Un sélecteur, appelé depuis un bouton de la barre de commandes d'un formulaire, permet ensuite de
 choisir un template, de renseigner ses paramètres et de créer l'e-mail (brouillon CRM ou brouillon Outlook).
 
+## Télécharger la solution
+
+Le dossier [`download/`](download) contient la solution Dataverse `KsgaEmailTemplate` (version 1.0.0.0), prête à importer :
+
+- [`KsgaEmailTemplate_1_0_0_0.zip`](download/KsgaEmailTemplate_1_0_0_0.zip) : solution non gérée ;
+- [`KsgaEmailTemplate_1_0_0_0_managed.zip`](download/KsgaEmailTemplate_1_0_0_0_managed.zip) : solution gérée.
+
+Import : Power Apps > Solutions > Importer une solution, ou
+
+```bash
+pac solution import --path download/KsgaEmailTemplate_1_0_0_0_managed.zip --publish-changes
+```
+
+La solution contient les tables `ksga_emailtemplate` et `ksga_emailtemplateparameter`, l'application modèle « Éditeur KSGA »
+(Email templates et Settings), les ressources web et les variables d'environnement `ksga_Delivery`, `ksga_GraphSignIn`,
+`ksga_GraphClientId`, `ksga_GraphTenantId` et `ksga_AllowSend`. L'envoi automatique est désactivé par défaut. Les boutons de
+barre de commandes se créent ensuite depuis l'écran Settings.
+
 ## Contenu
 
 | Dossier | Rôle |

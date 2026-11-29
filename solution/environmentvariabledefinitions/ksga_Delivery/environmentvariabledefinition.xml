@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ksga_Delivery">
+  <defaultvalue>crm</defaultvalue>
+  <description default="Where the template selector creates the email: crm (email table), graph (Outlook draft through Microsoft Graph) or both (the user chooses).">
+    <label description="Where the template selector creates the email: crm (email table), graph (Outlook draft through Microsoft Graph) or both (the user chooses)." languagecode="1033" />
+  </description>
+  <displayname default="KSGA – Email delivery">
+    <label description="KSGA – Email delivery" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

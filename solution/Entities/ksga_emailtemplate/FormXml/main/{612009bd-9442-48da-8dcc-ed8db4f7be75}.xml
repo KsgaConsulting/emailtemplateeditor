@@ -1,0 +1,263 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<forms xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <systemform>
+    <formid>{612009bd-9442-48da-8dcc-ed8db4f7be75}</formid>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <FormPresentation>1</FormPresentation>
+    <FormActivationState>1</FormActivationState>
+    <form>
+      <tabs>
+        <tab name="tab_general" verticallayout="true" id="{F6C1626F-DFD5-456C-8798-29B3C2A4ED43}" IsUserDefined="1">
+          <labels>
+            <label description="General" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="section_general" showlabel="false" showbar="false" IsUserDefined="1" id="{A616AC56-ED64-4282-8BA4-F21EEF8DA214}">
+                  <labels>
+                    <label description="section_general" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{2C35C178-4743-49F3-9D87-E60BB430F9F2}" showlabel="true">
+                        <labels>
+                          <label description="Name" languagecode="1033" />
+                        </labels>
+                        <control id="ksga_name" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ksga_name" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{7FA3131B-DF3A-4108-A5DF-2CC99E4D4777}" showlabel="true">
+                        <labels>
+                          <label description="Description" languagecode="1033" />
+                        </labels>
+                        <control id="ksga_description" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ksga_description" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{C866138D-D4D4-4404-BF92-474BBA9E4D78}" showlabel="true">
+                        <labels>
+                          <label description="Mode" languagecode="1033" />
+                        </labels>
+                        <control id="ksga_mode" classid="{3EF39988-22BB-4f0b-BBBE-64B5A3748AEE}" datafieldname="ksga_mode" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{4E7BAB49-51B1-4721-A060-D0AE1EF35B2F}" showlabel="true">
+                        <labels>
+                          <label description="Table" languagecode="1033" />
+                        </labels>
+                        <control id="ksga_entityname" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ksga_entityname" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{e8e9f3ee-866e-411d-a4c4-fc6905905e8a}" showlabel="false" rowspan="8">
+                        <labels>
+                          <label description="WebResource_Entity" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_Entity" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>ksga_EmailTemplateEntityPicker.html</Url>
+                            <PassParameters>false</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>auto</Scrolling>
+                            <Border>false</Border>
+                            <ShowOnMobileClient>false</ShowOnMobileClient>
+                            <WebResourceId>{undefined}</WebResourceId>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row>
+                      <cell id="{806DC42B-8FC7-467C-94C7-49A8158E1607}" showlabel="false" rowspan="3">
+                        <labels>
+                          <label description="WebResource_Categories" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_Categories" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>ksga_EmailTemplateCategories.html</Url>
+                            <PassParameters>false</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>auto</Scrolling>
+                            <Border>false</Border>
+                            <ShowOnMobileClient>false</ShowOnMobileClient>
+                            <WebResourceId>{undefined}</WebResourceId>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row>
+                      <cell id="{F2E0BBC4-3FC1-4869-8F1F-44A102141CA5}" showlabel="true">
+                        <labels>
+                          <label description="Categories" languagecode="1033" />
+                        </labels>
+                        <control id="ksga_categories" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ksga_categories" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{15EDF81B-A717-4ED1-BCE1-5377CFA69BD4}" showlabel="true">
+                        <labels>
+                          <label description="Owner" languagecode="1033" />
+                        </labels>
+                        <control id="ownerid" classid="{270BD3DB-D9AF-4782-9025-509E298DEC0A}" datafieldname="ownerid" />
+                      </cell>
+                    </row>
+                  </rows>
+                </section>
+                <section name="section_preview" showlabel="false" showbar="false" IsUserDefined="1" id="{1C0C7021-6C36-41DB-A3F2-56DB490970FD}">
+                  <labels>
+                    <label description="section_preview" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{6E0FB142-81C3-4C6F-9A0F-614DC49FC007}" showlabel="false" rowspan="20">
+                        <labels>
+                          <label description="WebResource_Preview" languagecode="1033" />
+                        </labels>
+                        <control id="WebResource_Preview" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+                          <parameters>
+                            <Url>ksga_EmailTemplatePreview.html</Url>
+                            <PassParameters>false</PassParameters>
+                            <Security>false</Security>
+                            <Scrolling>auto</Scrolling>
+                            <Border>false</Border>
+                            <ShowOnMobileClient>false</ShowOnMobileClient>
+                            <WebResourceId>{undefined}</WebResourceId>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+                <section name="section_advanced" showlabel="false" showbar="false" IsUserDefined="1" id="{D98312B3-2664-45DE-B6CC-29AF23312567}">
+                  <labels>
+                    <label description="section_advanced" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{921E7C08-D536-4F40-AA12-AA4ECAF745B6}" showlabel="true" rowspan="10">
+                        <labels>
+                          <label description="Template JSON" languagecode="1033" />
+                        </labels>
+                        <control id="ksga_jsontemplate" classid="{E0DECE4B-6FC8-4a8f-A065-082708572369}" datafieldname="ksga_jsontemplate" />
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+        <tab name="tab_parameters" verticallayout="true" id="{7929A828-E22A-4804-918F-45D66D871574}" IsUserDefined="1">
+          <labels>
+            <label description="Parameters" languagecode="1033" />
+          </labels>
+          <columns>
+            <column width="100%">
+              <sections>
+                <section name="section_parameters" showlabel="false" showbar="false" IsUserDefined="1" id="{D7DCBAD7-44EF-4C04-971F-F7A3D1D6D029}">
+                  <labels>
+                    <label description="Parameters" languagecode="1033" />
+                  </labels>
+                  <rows>
+                    <row>
+                      <cell id="{28361C35-BEF2-46B2-8194-08BDFEA15C7E}" showlabel="false" rowspan="10">
+                        <labels>
+                          <label description="Parameters" languagecode="1033" />
+                        </labels>
+                        <control id="subgrid_parameters" classid="{E7A81278-8635-4d9e-8D4D-59480B391C5B}">
+                          <parameters>
+                            <ViewId>{60e221b8-0254-44cd-89dc-90da464cc309}</ViewId>
+                            <IsUserView>false</IsUserView>
+                            <RelationshipName>ksga_emailtemplate_parameters</RelationshipName>
+                            <TargetEntityType>ksga_emailtemplateparameter</TargetEntityType>
+                            <AutoExpand>Fixed</AutoExpand>
+                            <EnableQuickFind>false</EnableQuickFind>
+                            <EnableViewPicker>false</EnableViewPicker>
+                            <ViewIds>{60e221b8-0254-44cd-89dc-90da464cc309}</ViewIds>
+                            <EnableJumpBar>false</EnableJumpBar>
+                            <ChartGridMode>Grid</ChartGridMode>
+                            <VisualizationId />
+                            <IsUserChart>false</IsUserChart>
+                            <EnableChartPicker>false</EnableChartPicker>
+                            <RecordsPerPage>50</RecordsPerPage>
+                          </parameters>
+                        </control>
+                      </cell>
+                    </row>
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                    <row />
+                  </rows>
+                </section>
+              </sections>
+            </column>
+          </columns>
+        </tab>
+      </tabs>
+      <events>
+        <event name="onload" application="false" active="false">
+          <Handlers>
+            <Handler functionName="Ksga.EmailTemplate.Form.onLoad" libraryName="ksga_EmailTemplateForm.js" handlerUniqueId="{70D92EF8-32D8-4CD0-9430-131F42BAE61E}" enabled="true" parameters="" passExecutionContext="true" />
+          </Handlers>
+        </event>
+      </events>
+      <formLibraries>
+        <Library name="ksga_EmailTemplateMessages.js" libraryUniqueId="{B1E367B1-1452-48F4-A919-DCDAC3432A81}" />
+        <Library name="ksga_EmailTemplateForm.js" libraryUniqueId="{3DCDE1B6-B810-4629-9417-75498534F37C}" />
+      </formLibraries>
+    </form>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>1</CanBeDeleted>
+    <LocalizedNames>
+      <LocalizedName description="Information" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="A form for this entity." languagecode="1033" />
+    </Descriptions>
+  </systemform>
+</forms>

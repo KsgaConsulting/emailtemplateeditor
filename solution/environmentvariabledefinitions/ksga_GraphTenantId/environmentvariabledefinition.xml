@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ksga_GraphTenantId">
+  <defaultvalue>organizations</defaultvalue>
+  <description default="Microsoft Entra tenant ID (or &quot;organizations&quot; for any work or school account).">
+    <label description="Microsoft Entra tenant ID (or &quot;organizations&quot; for any work or school account)." languagecode="1033" />
+  </description>
+  <displayname default="KSGA – Outlook: Tenant ID">
+    <label description="KSGA – Outlook: Tenant ID" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{9e3b6a14-7f20-4c85-b1d9-2a4e8c0f6d37}</WebResourceId>
+  <Name>ksga_EmailTemplateSelector.js</Name>
+  <DisplayName>ksga_EmailTemplateSelector.js</DisplayName>
+  <WebResourceType>3</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateSelectorjs9E3B6A14-7F20-4C85-B1D9-2A4E8C0F6D37</FileName>
+</WebResource>

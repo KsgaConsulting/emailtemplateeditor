@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{7c2e4b90-5d1a-4e37-8b6f-3a9d0c1e5f28}</WebResourceId>
+  <Name>ksga_EmailTemplateChoices.html</Name>
+  <DisplayName>ksga_EmailTemplateChoices.html</DisplayName>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateChoiceshtml7C2E4B90-5D1A-4E37-8B6F-3A9D0C1E5F28</FileName>
+</WebResource>

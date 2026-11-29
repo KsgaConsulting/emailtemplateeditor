@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{63dac0ab-938f-4a81-ab91-c9e4e5c69062}</WebResourceId>
+  <Name>ksga_EmailTemplateNavParams.svg</Name>
+  <DisplayName>ksga_EmailTemplateNavParams.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateNavParamssvg63DAC0AB-938F-4A81-AB91-C9E4E5C69062</FileName>
+</WebResource>

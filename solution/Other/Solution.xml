@@ -1,0 +1,147 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml version="9.2.26111.138" SolutionPackageVersion="9.2" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" OrganizationVersion="9.2.26111.138" OrganizationSchemaType="Full" CRMServerServiceabilityVersion="9.2.26111.00138">
+  <SolutionManifest>
+    <UniqueName>KsgaEmailTemplate</UniqueName>
+    <LocalizedNames>
+      <LocalizedName description="Éditeur KSGA" languagecode="1033" />
+    </LocalizedNames>
+    <Descriptions>
+      <Description description="Template e-mail générique : table, web resources, application." languagecode="1033" />
+    </Descriptions>
+    <Version>1.0.0.0</Version>
+    <Managed>0</Managed>
+    <Publisher>
+      <UniqueName>KSGAConsulting</UniqueName>
+      <LocalizedNames>
+        <LocalizedName description="KSGA Consulting" languagecode="1033" />
+      </LocalizedNames>
+      <Descriptions />
+      <EMailAddress xsi:nil="true"></EMailAddress>
+      <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
+      <CustomizationPrefix>ksga</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>54321</CustomizationOptionValuePrefix>
+      <Addresses>
+        <Address>
+          <AddressNumber>1</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+        <Address>
+          <AddressNumber>2</AddressNumber>
+          <AddressTypeCode>1</AddressTypeCode>
+          <City xsi:nil="true"></City>
+          <County xsi:nil="true"></County>
+          <Country xsi:nil="true"></Country>
+          <Fax xsi:nil="true"></Fax>
+          <FreightTermsCode xsi:nil="true"></FreightTermsCode>
+          <ImportSequenceNumber xsi:nil="true"></ImportSequenceNumber>
+          <Latitude xsi:nil="true"></Latitude>
+          <Line1 xsi:nil="true"></Line1>
+          <Line2 xsi:nil="true"></Line2>
+          <Line3 xsi:nil="true"></Line3>
+          <Longitude xsi:nil="true"></Longitude>
+          <Name xsi:nil="true"></Name>
+          <PostalCode xsi:nil="true"></PostalCode>
+          <PostOfficeBox xsi:nil="true"></PostOfficeBox>
+          <PrimaryContactName xsi:nil="true"></PrimaryContactName>
+          <ShippingMethodCode>1</ShippingMethodCode>
+          <StateOrProvince xsi:nil="true"></StateOrProvince>
+          <Telephone1 xsi:nil="true"></Telephone1>
+          <Telephone2 xsi:nil="true"></Telephone2>
+          <Telephone3 xsi:nil="true"></Telephone3>
+          <TimeZoneRuleVersionNumber xsi:nil="true"></TimeZoneRuleVersionNumber>
+          <UPSZone xsi:nil="true"></UPSZone>
+          <UTCOffset xsi:nil="true"></UTCOffset>
+          <UTCConversionTimeZoneCode xsi:nil="true"></UTCConversionTimeZoneCode>
+        </Address>
+      </Addresses>
+    </Publisher>
+    <RootComponents>
+      <RootComponent type="1" schemaName="ksga_emailtemplate" behavior="0" />
+      <RootComponent type="1" schemaName="ksga_emailtemplateparameter" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_/EmailTemplateEditor/app.html" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_/EmailTemplateEditor/index.html" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_/EmailTemplateEditor/main.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_/EmailTemplateEditor/polyfills.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_/EmailTemplateEditor/styles.css" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateAuth.html" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateCategories.html" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateCategories.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateCategoryEditor.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateChoices.html" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateCommands.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateEditIcon.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateEditorCommand.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateEntityPicker.html" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateForm.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateMailIcon.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconSend.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconUser.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconStar.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateNavTemplate.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateNavParams.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconDocument.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconPhone.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconChat.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconHeart.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconGift.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconFlag.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconRocket.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconTarget.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconHelp.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconGlobe.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconTag.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconMoney.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconChart.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconCheck.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconBriefcase.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconCalendar.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconBell.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateIconMegaphone.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateMessages.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplatePreview.html" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplatePreview.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateSelector.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateViewPicker.html" behavior="0" />
+      <RootComponent type="62" schemaName="ksga_EditeurKSGA" behavior="0" />
+      <RootComponent type="80" schemaName="ksga_EditeurKSGA" behavior="0" />
+    </RootComponents>
+    <MissingDependencies>
+      <MissingDependency>
+        <Required type="61" schemaName="msdyn_/Images/AppModule_Default_Icon.png" displayName="msdyn_/Images/AppModule_Default_Icon.png" solution="AppModuleWebResources (2.5)">
+          <package appName="AppModule Web Resources Package" version="2.5">AppModuleWebResources (2.5)</package>
+        </Required>
+        <Dependent type="80" schemaName="ksga_EditeurKSGA" displayName="Éditeur KSGA" />
+      </MissingDependency>
+      <MissingDependency>
+        <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">
+          <package appName="PowerAppsAppFramework Package" version="1.0.0.30">PowerAppsAppFramework_Anchor (1.0.0.30)</package>
+        </Required>
+        <Dependent type="AppSetting" displayName="parentappmoduleid.uniquename=ksga_EditeurKSGA,settingdefinitionid.uniquename=AppChannel" id.parentappmoduleid.uniquename="ksga_EditeurKSGA" id.settingdefinitionid.uniquename="AppChannel" />
+      </MissingDependency>
+    </MissingDependencies>
+  </SolutionManifest>
+</ImportExportXml>

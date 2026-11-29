@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<AppModuleSiteMap xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <SiteMapUniqueName>ksga_EditeurKSGA</SiteMapUniqueName>
+  <EnableCollapsibleGroups>False</EnableCollapsibleGroups>
+  <ShowHome>True</ShowHome>
+  <ShowPinned>True</ShowPinned>
+  <ShowRecents>True</ShowRecents>
+  <SiteMap>
+    <Area Id="area_ksga" Title="Email templates">
+      <Group Id="group_ksga" Title="Templates">
+        <SubArea Id="subarea_ksga_emailtemplate" Entity="ksga_emailtemplate" Icon="$webresource:ksga_EmailTemplateNavTemplate.svg" />
+        <SubArea Id="subarea_ksga_settings" Url="$webresource:ksga_/EmailTemplateEditor/app.html?mode=settings" Client="All" PassParams="false">
+          <Titles>
+            <Title LCID="1033" Title="Settings" />
+          </Titles>
+        </SubArea>
+      </Group>
+    </Area>
+  </SiteMap>
+  <LocalizedNames>
+    <LocalizedName description="Éditeur KSGA" languagecode="1033" />
+  </LocalizedNames>
+</AppModuleSiteMap>

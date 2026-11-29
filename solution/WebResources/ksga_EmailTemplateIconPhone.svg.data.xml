@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{f9a23c3a-d2b6-4bc0-9fb0-ee8d8a0b4e6f}</WebResourceId>
+  <Name>ksga_EmailTemplateIconPhone.svg</Name>
+  <DisplayName>ksga_EmailTemplateIconPhone.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateIconPhonesvgF9A23C3A-D2B6-4BC0-9FB0-EE8D8A0B4E6F</FileName>
+</WebResource>

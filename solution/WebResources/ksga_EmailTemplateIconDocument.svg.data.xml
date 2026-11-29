@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{2f7f04a7-5b1c-42ca-85d5-709b466fbea2}</WebResourceId>
+  <Name>ksga_EmailTemplateIconDocument.svg</Name>
+  <DisplayName>ksga_EmailTemplateIconDocument.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateIconDocumentsvg2F7F04A7-5B1C-42CA-85D5-709B466FBEA2</FileName>
+</WebResource>

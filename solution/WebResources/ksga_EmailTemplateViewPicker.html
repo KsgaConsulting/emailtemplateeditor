@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>View</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 6px 4px; font-family: "Segoe UI", sans-serif; font-size: 14px; color: #1b2030; background: transparent; }
+        .hint { color: #566074; font-size: 12px; margin: 0 0 8px; }
+        select { width: 100%; height: 34px; padding: 0 8px; border: 1px solid #c9cfdb; border-radius: 6px; font: inherit; background: #fff; }
+        select:focus { outline: 2px solid #2748c9; outline-offset: 1px; }
+        .state { padding: 8px 2px; color: #566074; }
+        .error { color: #8f1d12; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <p class="hint" id="hint"></p>
+    <select id="views" aria-label="View" disabled></select>
+    <div class="state" id="state" hidden></div>
+
+    <script src="ksga_EmailTemplateMessages.js"></script>
+    <script>
+        var Ksga = Ksga || {};
+        Ksga.EmailTemplate = Ksga.EmailTemplate || {};
+
+        Ksga.EmailTemplate.ViewPicker = (function () {
+
+            var M = Ksga.EmailTemplate.Messages;
+            var state = { ready: false, formContext: null, field: "", tableField: "" };
+
+            function $(id) { return document.getElementById(id); }
+
+            function clientUrl() {
+                try {
+                    var xrm = typeof Xrm !== "undefined" ? Xrm : window.parent.Xrm;
+                    return xrm.Utility.getGlobalContext().getClientUrl();
+                } catch (e) {
+                    return "";
+                }
+            }
+
+            function table() {
+                var attribute = state.formContext && state.formContext.getAttribute(state.tableField);
+                return attribute && attribute.getValue() ? String(attribute.getValue()) : "";
+            }
+
+            function current() {
+                var attribute = state.formContext && state.formContext.getAttribute(state.field);
+                return attribute && attribute.getValue() ? String(attribute.getValue()).replace(/[{}]/g, "").toLowerCase() : "";
+            }
+
+            function message(text, isError) {
+                $("state").hidden = !text;
+                $("state").textContent = text || "";
+                $("state").className = "state" + (isError ? " error" : "");
+            }
+
+            function fill(views) {
+                var select = $("views");
+                var selected = current();
+                select.innerHTML = "";
+                var all = document.createElement("option");
+                all.value = "";
+                all.textContent = M.t("view.all");
+                select.appendChild(all);
+                views.forEach(function (v) {
+                    var o = document.createElement("option");
+                    o.value = v.id;
+                    o.textContent = v.name + (v.isdefault ? " (" + M.t("view.default") + ")" : "");
+                    select.appendChild(o);
+                });
+                select.value = selected;
+                if (select.value !== selected) { select.value = ""; }
+                select.disabled = false;
+            }
+
+            function load() {
+                var code = table();
+                var select = $("views");
+                if (!code) {
+                    select.innerHTML = "";
+                    select.disabled = true;
+                    message(M.t("view.noTable"), false);
+                    return Promise.resolve();
+                }
+                message(M.t("view.loading"), false);
+                var url = clientUrl() + "/api/data/v9.2/savedqueries?$select=savedqueryid,name,isdefault&$filter=" +
+                    encodeURIComponent("returnedtypecode eq '" + code.replace(/'/g, "''") + "' and statecode eq 0 and querytype eq 0") + "&$orderby=name";
+                return fetch(url, { headers: { Accept: "application/json", "OData-MaxVersion": "4.0", "OData-Version": "4.0" }, credentials: "include" })
+                    .then(function (res) {
+                        if (!res.ok) { throw new Error(res.status); }
+                        return res.json();
+                    })
+                    .then(function (json) {
+                        fill((json.value || []).map(function (v) { return { id: String(v.savedqueryid).toLowerCase(), name: v.name, isdefault: !!v.isdefault }; }));
+                        message("", false);
+                    })
+                    .catch(function (e) {
+                        select.disabled = true;
+                        message(M.t("view.error", [e && e.message ? e.message : String(e)]), true);
+                    });
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                M.detectLanguage();
+                document.documentElement.lang = M.language;
+                $("hint").textContent = M.t("view.hint");
+                $("views").setAttribute("aria-label", M.t("view.label"));
+                $("views").addEventListener("change", function () {
+                    var attribute = state.formContext && state.formContext.getAttribute(state.field);
+                    if (attribute) {
+                        attribute.setValue(this.value || null);
+                        attribute.fireOnChange();
+                    }
+                });
+                state.ready = true;
+                try {
+                    var xp = window.parent.Xrm && window.parent.Xrm.Page;
+                    if (xp && xp.getAttribute && xp.getAttribute("ksga_lookupviewid")) { api.init(xp, "ksga_lookupviewid", "ksga_lookuptable"); }
+                } catch (e) { }
+            });
+
+            var api = {
+                isReady: function () { return state.ready; },
+                init: function (formContext, field, tableField) {
+                    state.formContext = formContext;
+                    state.field = field;
+                    state.tableField = tableField;
+                    var table = formContext.getAttribute(tableField);
+                    if (table && !state.bound) {
+                        state.bound = true;
+                        table.addOnChange(function () { api.reload(); });
+                    }
+                    return load();
+                },
+                reload: function () {
+                    var attribute = state.formContext && state.formContext.getAttribute(state.field);
+                    if (attribute && attribute.getValue()) {
+                        attribute.setValue(null);
+                    }
+                    return load();
+                }
+            };
+
+            return api;
+        })();
+    </script>
+</body>
+</html>

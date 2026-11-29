@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{b820c373-4e30-425e-82ae-7525f15bcdb8}</WebResourceId>
+  <Name>ksga_EmailTemplateIconMoney.svg</Name>
+  <DisplayName>ksga_EmailTemplateIconMoney.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateIconMoneysvgB820C373-4E30-425E-82AE-7525F15BCDB8</FileName>
+</WebResource>

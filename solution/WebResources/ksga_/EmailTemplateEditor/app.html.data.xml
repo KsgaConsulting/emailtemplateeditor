@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{15120281-f5d9-f111-84e8-7ced8d5f6ab1}</WebResourceId>
+  <Name>ksga_/EmailTemplateEditor/app.html</Name>
+  <DisplayName>ksga_/EmailTemplateEditor/app.html</DisplayName>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateEditorapphtml15120281-F5D9-F111-84E8-7CED8D5F6AB1</FileName>
+</WebResource>

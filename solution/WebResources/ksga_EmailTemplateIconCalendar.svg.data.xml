@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{8d4c1e63-7a29-4f05-9c3b-2a6e0b8d4f17}</WebResourceId>
+  <Name>ksga_EmailTemplateIconCalendar.svg</Name>
+  <DisplayName>ksga_EmailTemplateIconCalendar.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateIconCalendarsvg8D4C1E63-7A29-4F05-9C3B-2A6E0B8D4F17</FileName>
+</WebResource>

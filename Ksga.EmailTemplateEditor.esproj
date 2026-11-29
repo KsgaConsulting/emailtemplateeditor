@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.2191419">
+  <PropertyGroup>
+    <StartupCommand>npm start</StartupCommand>
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <BuildOutputFolder>$(MSBuildProjectDirectory)\dist\ksga-email-template-editor\browser</BuildOutputFolder>
+    <ProductVersion>1.0</ProductVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Remove="node_modules\**" />
+    <None Remove="dist\**" />
+    <None Remove="solution\**" />
+    <None Remove="out\**" />
+  </ItemGroup>
+</Project>

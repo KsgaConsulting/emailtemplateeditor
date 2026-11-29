@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<EntityRelationships xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <EntityRelationship Name="business_unit_ksga_emailtemplate" />
+  <EntityRelationship Name="business_unit_ksga_emailtemplateparameter" />
+  <EntityRelationship Name="ksga_emailtemplate_parameters" />
+  <EntityRelationship Name="lk_ksga_emailtemplate_createdby" />
+  <EntityRelationship Name="lk_ksga_emailtemplate_modifiedby" />
+  <EntityRelationship Name="lk_ksga_emailtemplateparameter_createdby" />
+  <EntityRelationship Name="lk_ksga_emailtemplateparameter_modifiedby" />
+  <EntityRelationship Name="owner_ksga_emailtemplate" />
+  <EntityRelationship Name="owner_ksga_emailtemplateparameter" />
+  <EntityRelationship Name="team_ksga_emailtemplate" />
+  <EntityRelationship Name="team_ksga_emailtemplateparameter" />
+  <EntityRelationship Name="user_ksga_emailtemplate" />
+  <EntityRelationship Name="user_ksga_emailtemplateparameter" />
+</EntityRelationships>

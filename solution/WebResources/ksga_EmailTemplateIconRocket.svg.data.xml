@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{c4f9b728-6220-4ea5-98b1-c13ef2026bda}</WebResourceId>
+  <Name>ksga_EmailTemplateIconRocket.svg</Name>
+  <DisplayName>ksga_EmailTemplateIconRocket.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateIconRocketsvgC4F9B728-6220-4EA5-98B1-C13EF2026BDA</FileName>
+</WebResource>

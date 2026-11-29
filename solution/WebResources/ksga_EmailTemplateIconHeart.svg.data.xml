@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{7de379eb-0e76-4005-9b44-e03f50631ffa}</WebResourceId>
+  <Name>ksga_EmailTemplateIconHeart.svg</Name>
+  <DisplayName>ksga_EmailTemplateIconHeart.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateIconHeartsvg7DE379EB-0E76-4005-9B44-E03F50631FFA</FileName>
+</WebResource>

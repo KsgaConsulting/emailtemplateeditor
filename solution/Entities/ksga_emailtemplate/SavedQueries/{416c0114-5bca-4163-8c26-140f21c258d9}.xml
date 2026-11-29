@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<savedqueries xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <savedquery>
+    <IsCustomizable>1</IsCustomizable>
+    <CanBeDeleted>0</CanBeDeleted>
+    <isquickfindquery>0</isquickfindquery>
+    <isprivate>0</isprivate>
+    <isdefault>1</isdefault>
+    <savedqueryid>{416c0114-5bca-4163-8c26-140f21c258d9}</savedqueryid>
+    <layoutxml>
+      <grid name="resultset" jump="ksga_name" select="1" icon="1" preview="1">
+        <row name="result" id="ksga_emailtemplateid">
+          <cell name="ksga_name" width="300" />
+          <cell name="createdon" width="125" />
+        </row>
+      </grid>
+    </layoutxml>
+    <querytype>1</querytype>
+    <fetchxml>
+      <fetch version="1.0" mapping="logical">
+        <entity name="ksga_emailtemplate">
+          <attribute name="ksga_emailtemplateid" />
+          <attribute name="ksga_name" />
+          <attribute name="createdon" />
+          <order attribute="ksga_name" descending="false" />
+        </entity>
+      </fetch>
+    </fetchxml>
+    <IntroducedVersion>1.0</IntroducedVersion>
+    <LocalizedNames>
+      <LocalizedName description="Email Template Advanced Find View" languagecode="1033" />
+    </LocalizedNames>
+  </savedquery>
+</savedqueries>

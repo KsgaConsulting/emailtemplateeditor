@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>Aperçu du template</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 8px; font-family: "Segoe UI", sans-serif; font-size: 14px; color: #1b2030; background: #f3f5f9; }
+        .hdr, .paper { background: #fff; border: 1px solid #dfe3eb; border-radius: 10px; }
+        .hdr { margin-bottom: 10px; }
+        .hrow { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px 14px; min-height: 40px; border-bottom: 1px solid #dfe3eb; }
+        .hrow:last-child { border-bottom: 0; }
+        .hrow .k { width: 44px; color: #566074; font-size: 12px; font-weight: 600; }
+        .paper { padding: 22px 30px; line-height: 1.7; }
+        .paper p { margin: 0 0 12px; }
+        .chip { display: inline-flex; align-items: center; padding: 0 8px; border-radius: 6px; border: 1px solid #bfcdfb; background: #e8eeff; color: #1b3aa6; font-weight: 600; font-size: 13px; line-height: 22px; white-space: nowrap; }
+        .chip.cond { background: #fff4db; border-color: #e2b04a; color: #7a4b00; }
+        .chip.grn { background: #e1f4e8; border-color: #6dbb8c; color: #14573a; }
+        .chip.err { background: #fde8e6; border-color: #efa79f; color: #8f1d12; }
+        .chip.link { text-decoration: underline; }
+        .logic { font-size: 11px; font-weight: 700; color: #7a4b00; margin: 0 6px; }
+        .blk { border: 1.5px solid; border-radius: 10px; margin: 4px 0 14px; overflow: hidden; }
+        .blk.c { border-color: #e2b04a; background: #fffcf3; }
+        .blk.t { border-color: #6dbb8c; background: #f7fcf9; }
+        .bh { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 7px 12px; font-size: 12px; }
+        .blk.c .bh { background: #fff4db; color: #7a4b00; }
+        .blk.t .bh { background: #e1f4e8; color: #14573a; }
+        .bb { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px 2px; }
+        .bb.else { border-top: 1px dashed #e2b04a; }
+        .bb .content { flex: 1; min-width: 0; }
+        .bb.elseif { display: block; padding: 0 0 2px; border-top: 1px dashed #e2b04a; }
+        .bb.elseif .eh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 14px; background: #fff8e6; font-size: 12px; color: #7a4b00; }
+        .bb.elseif .content { padding: 8px 14px 0; }
+        .bb .content p:last-child { margin-bottom: 8px; }
+        .kw { display: inline-block; margin-top: 4px; padding: 0 6px; border-radius: 4px; background: #fff4db; color: #7a4b00; font-size: 10px; font-weight: 700; letter-spacing: .07em; line-height: 18px; }
+        .blk.t table { margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 5px 10px; border: 1px solid #dfe3eb; text-align: left; }
+        th { background: #edf0f6; font-size: 12px; }
+        .r { text-align: right; }
+        .plainlink { text-decoration: underline; color: #2748c9; }
+        .image { display: inline-block; padding: 12px 24px; border: 1px dashed #8e98ac; border-radius: 6px; color: #566074; background: #f3f5f9; }
+        .message { margin: 16px; color: #566074; }
+        .message.error { color: #8f1d12; }
+    </style>
+</head>
+<body>
+    <div id="preview"></div>
+
+    <script src="ksga_EmailTemplateMessages.js"></script>
+    <script src="ksga_EmailTemplatePreview.js"></script>
+</body>
+</html>

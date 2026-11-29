@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Table</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 6px 4px; font-family: "Segoe UI", sans-serif; font-size: 14px; color: #1b2030; background: transparent; }
+        .hint { color: #566074; font-size: 12px; margin: 0 0 8px; }
+        .selected { display: flex; align-items: center; gap: 10px; padding: 8px 12px; margin-bottom: 8px; border: 1.5px solid #2748c9; border-radius: 8px; background: #eef3ff; }
+        .selected .name { font-weight: 700; }
+        .selected .code { color: #566074; font-family: Consolas, monospace; font-size: 12px; }
+        .selected .grow { flex: 1; }
+        .selected button { height: 28px; padding: 0 12px; border: 1px solid #9aa3b5; border-radius: 6px; background: #fff; font: inherit; font-size: 12px; cursor: pointer; }
+        input { width: 100%; height: 32px; padding: 0 10px; border: 1px solid #c9cfdb; border-radius: 6px; font: inherit; }
+        input:focus { outline: 2px solid #2748c9; outline-offset: 1px; }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+        .chip { height: 26px; padding: 0 10px; border: 1px solid #bfcdfb; border-radius: 13px; background: #e8eeff; color: #1b3aa6; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .chip:hover { background: #cfdbff; }
+        .list { max-height: 170px; overflow-y: auto; border: 1px solid #dfe3eb; border-radius: 8px; }
+        .row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 12px; border: 0; border-bottom: 1px solid #eef0f5; background: #fff; font: inherit; text-align: left; cursor: pointer; }
+        .row:last-child { border-bottom: 0; }
+        .row:hover, .row.active { background: #eef3ff; }
+        .row .code { margin-left: auto; color: #566074; font-family: Consolas, monospace; font-size: 12px; }
+        .badge { padding: 0 6px; border-radius: 4px; background: #fff4dc; color: #6b4200; font-size: 10.5px; font-weight: 700; }
+        .state { padding: 12px; color: #566074; }
+        .error { color: #8f1d12; }
+        [hidden] { display: none !important; }
+    </style>
+</head>
+<body>
+    <p class="hint" id="hint"></p>
+    <div class="selected" id="selected" hidden>
+        <span aria-hidden="true">✓</span>
+        <span class="grow"><span class="name" id="selName"></span> <span class="code" id="selCode"></span></span>
+        <button type="button" id="change"></button>
+    </div>
+    <div id="finder">
+        <input id="search" type="search" autocomplete="off">
+        <div class="chips" id="chips"></div>
+        <div class="list" id="list" role="listbox"></div>
+    </div>
+
+    <script src="ksga_EmailTemplateMessages.js"></script>
+    <script>
+        var Ksga = Ksga || {};
+        Ksga.EmailTemplate = Ksga.EmailTemplate || {};
+
+        Ksga.EmailTemplate.EntityPicker = (function () {
+
+            var M = Ksga.EmailTemplate.Messages;
+            var common = ["contact", "account", "opportunity", "lead", "incident", "quote", "salesorder", "invoice", "task", "appointment", "systemuser"];
+            var state = { ready: false, formContext: null, field: "", entities: [], current: "", filter: "" };
+
+            function $(id) { return document.getElementById(id); }
+
+            function clientUrl() {
+                try {
+                    var xrm = typeof Xrm !== "undefined" ? Xrm : window.parent.Xrm;
+                    return xrm.Utility.getGlobalContext().getClientUrl();
+                } catch (e) {
+                    return "";
+                }
+            }
+
+            var CACHE_KEY = "ksga.entities.v2";
+
+            function readCache() {
+                try {
+                    var raw = window.sessionStorage.getItem(CACHE_KEY);
+                    return raw ? JSON.parse(raw) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function writeCache(list) {
+                try {
+                    window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(list));
+                } catch (e) { }
+            }
+
+            function load() {
+                var cached = readCache();
+                if (cached && cached.length) {
+                    state.entities = cached;
+                    return Promise.resolve();
+                }
+                var url = clientUrl() + "/api/data/v9.2/EntityDefinitions?$select=LogicalName,DisplayName,IsCustomEntity&$filter=IsValidForAdvancedFind eq true";
+                return fetch(url, { headers: { Accept: "application/json", "OData-MaxVersion": "4.0", "OData-Version": "4.0" }, credentials: "include" })
+                    .then(function (res) {
+                        if (!res.ok) { throw new Error(res.status); }
+                        return res.json();
+                    })
+                    .then(function (json) {
+                        state.entities = (json.value || []).map(function (e) {
+                            var label = e.DisplayName && e.DisplayName.UserLocalizedLabel ? e.DisplayName.UserLocalizedLabel.Label : "";
+                            return { name: label || e.LogicalName, code: e.LogicalName, custom: !!e.IsCustomEntity };
+                        });
+                        state.entities.sort(function (a, b) {
+                            var da = /^[(\[]deprecated[)\]]/i.test(a.name);
+                            var db = /^[(\[]deprecated[)\]]/i.test(b.name);
+                            return da !== db ? (da ? 1 : -1) : a.name.localeCompare(b.name);
+                        });
+                        writeCache(state.entities);
+                    });
+            }
+
+            function find(code) {
+                for (var i = 0; i < state.entities.length; i++) {
+                    if (state.entities[i].code === code) { return state.entities[i]; }
+                }
+                return null;
+            }
+
+            function select(code) {
+                state.current = code;
+                var attribute = state.formContext && state.formContext.getAttribute(state.field);
+                if (attribute) {
+                    attribute.setValue(code);
+                    attribute.fireOnChange();
+                }
+                render();
+            }
+
+            function render() {
+                var chosen = find(state.current);
+                $("selected").hidden = !state.current;
+                $("finder").hidden = !!state.current;
+                if (state.current) {
+                    $("selName").textContent = chosen ? chosen.name : state.current;
+                    $("selCode").textContent = "(" + state.current + ")";
+                    return;
+                }
+
+                var chips = $("chips");
+                chips.innerHTML = "";
+                common.forEach(function (code) {
+                    var e = find(code);
+                    if (!e) { return; }
+                    var b = document.createElement("button");
+                    b.type = "button";
+                    b.className = "chip";
+                    b.textContent = e.name;
+                    b.title = e.code;
+                    b.onclick = function () { select(e.code); };
+                    chips.appendChild(b);
+                });
+
+                var q = state.filter.trim().toLowerCase();
+                var hits = state.entities.filter(function (e) { return !q || e.name.toLowerCase().indexOf(q) >= 0 || e.code.indexOf(q) >= 0; });
+                var list = $("list");
+                list.innerHTML = "";
+                if (!hits.length) {
+                    var empty = document.createElement("div");
+                    empty.className = "state";
+                    empty.textContent = M.t("entity.empty", [state.filter]);
+                    list.appendChild(empty);
+                    return;
+                }
+                hits.slice(0, 300).forEach(function (e) {
+                    var row = document.createElement("button");
+                    row.type = "button";
+                    row.className = "row";
+                    row.setAttribute("role", "option");
+                    var name = document.createElement("span");
+                    name.textContent = e.name;
+                    row.appendChild(name);
+                    if (e.custom) {
+                        var badge = document.createElement("span");
+                        badge.className = "badge";
+                        badge.textContent = M.t("entity.custom");
+                        row.appendChild(badge);
+                    }
+                    var code = document.createElement("span");
+                    code.className = "code";
+                    code.textContent = e.code;
+                    row.appendChild(code);
+                    row.onclick = function () { select(e.code); };
+                    list.appendChild(row);
+                });
+            }
+
+            function showError(error) {
+                var list = $("list");
+                list.innerHTML = "";
+                var d = document.createElement("div");
+                d.className = "state error";
+                d.textContent = M.t("entity.error", [error && error.message ? error.message : String(error)]);
+                list.appendChild(d);
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                M.detectLanguage();
+                document.documentElement.lang = M.language;
+                $("hint").textContent = M.t("entity.hint");
+                $("search").placeholder = M.t("entity.search");
+                $("change").textContent = M.t("entity.change");
+                $("list").innerHTML = "<div class=\"state\">" + M.t("entity.loading") + "</div>";
+                $("search").addEventListener("input", function () { state.filter = this.value; render(); });
+                $("change").addEventListener("click", function () {
+                    state.current = "";
+                    var attribute = state.formContext && state.formContext.getAttribute(state.field);
+                    if (attribute) { attribute.setValue(null); attribute.fireOnChange(); }
+                    render();
+                    $("search").focus();
+                });
+                state.ready = true;
+                try {
+                    var xp = window.parent.Xrm && window.parent.Xrm.Page;
+                    if (xp && xp.getAttribute && xp.getAttribute("ksga_lookuptable")) { api.init(xp, "ksga_lookuptable", { hint: M.t("lookup.entityHint") }); }
+                } catch (e) { }
+            });
+
+            var api = {
+                isReady: function () { return state.ready; },
+                init: function (formContext, field, options) {
+                    state.formContext = formContext;
+                    state.field = field;
+                    if (options && options.hint) { $("hint").textContent = options.hint; }
+                    var attribute = formContext.getAttribute(field);
+                    state.current = attribute && attribute.getValue() ? String(attribute.getValue()) : "";
+                    if (state.current) { render(); }
+                    return load().then(render, function (e) { showError(e); });
+                }
+            };
+
+            return api;
+        })();
+    </script>
+</body>
+</html>

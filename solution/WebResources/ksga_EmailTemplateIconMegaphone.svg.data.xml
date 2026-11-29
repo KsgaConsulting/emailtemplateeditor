@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{3f1a7c52-9e04-4b6d-8a21-5d0c7e9b1f34}</WebResourceId>
+  <Name>ksga_EmailTemplateIconMegaphone.svg</Name>
+  <DisplayName>ksga_EmailTemplateIconMegaphone.svg</DisplayName>
+  <WebResourceType>11</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateIconMegaphonesvg3F1A7C52-9E04-4B6D-8A21-5D0C7E9B1F34</FileName>
+</WebResource>

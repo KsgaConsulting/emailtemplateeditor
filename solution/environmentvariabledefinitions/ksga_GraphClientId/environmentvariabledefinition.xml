@@ -1,0 +1,13 @@
+<environmentvariabledefinition schemaname="ksga_GraphClientId">
+  <description default="Microsoft Entra application (client) ID used to create Outlook drafts through Microsoft Graph.">
+    <label description="Microsoft Entra application (client) ID used to create Outlook drafts through Microsoft Graph." languagecode="1033" />
+  </description>
+  <displayname default="KSGA – Outlook: Application (client) ID">
+    <label description="KSGA – Outlook: Application (client) ID" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

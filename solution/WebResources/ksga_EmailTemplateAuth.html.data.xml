@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{c4d8e2a7-6b13-4f59-9e0a-8d7b1c3f5a62}</WebResourceId>
+  <Name>ksga_EmailTemplateAuth.html</Name>
+  <DisplayName>ksga_EmailTemplateAuth.html</DisplayName>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.0.0.0</IntroducedVersion>
+  <IsEnabledForMobileClient>0</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>1</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/ksga_EmailTemplateAuthhtmlC4D8E2A7-6B13-4F59-9E0A-8D7B1C3F5A62</FileName>
+</WebResource>

@@ -10,9 +10,7 @@ choisir un template, de renseigner ses paramètres et de créer l'e-mail (brouil
 ## Télécharger la solution
 
 Le dossier [`download/`](download) contient la solution Dataverse `KsgaEmailTemplate` (version 1.0.0.0), prête à importer :
-
-- [`KsgaEmailTemplate_1_0_0_0.zip`](download/KsgaEmailTemplate_1_0_0_0.zip) : solution non gérée ;
-- [`KsgaEmailTemplate_1_0_0_0_managed.zip`](download/KsgaEmailTemplate_1_0_0_0_managed.zip) : solution gérée.
+[`KsgaEmailTemplate_1_0_0_0_managed.zip`](download/KsgaEmailTemplate_1_0_0_0_managed.zip) (solution gérée).
 
 Import : Power Apps > Solutions > Importer une solution, ou
 

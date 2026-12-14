@@ -32,6 +32,7 @@ interface BarItem { id: string; label: string; ours: boolean; draft: boolean; ic
     .body > * { flex-shrink: 0; }
     footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 12px 22px; border-top: 1px solid #dfe3eb; background: #f8f9fc; flex-shrink: 0; }
     header { flex-shrink: 0; }
+    
     @media (max-height: 760px) {
       .overlay { padding: 6px; }
       header { padding: 8px 16px; }
@@ -72,6 +73,7 @@ interface BarItem { id: string; label: string; ours: boolean; draft: boolean; ic
     .icon.on { border-color: #2748c9; background: #f3f6ff; color: #1b3aa6; }
     .cur { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #38415a; }
     .cur img { width: 28px; height: 28px; object-fit: contain; border: 1px solid #dfe3eb; border-radius: 6px; padding: 2px; }
+    
     .cbar { display: flex; align-items: stretch; gap: 2px; padding: 8px; background: #fff; border: 1px solid #c9cfdb; border-radius: 10px; overflow-x: auto; min-height: 64px; box-shadow: inset 0 -2px 0 #eef0f5; }
     .cmd { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 72px; max-width: 110px; padding: 6px 8px; border-radius: 8px; border: 1px solid transparent; font-size: 12px; color: #38415a; text-align: center; user-select: none; }
     .cmd .ph { width: 24px; height: 24px; border-radius: 6px; background: #e3e7ef; }
@@ -444,8 +446,9 @@ export class ButtonDialog implements OnInit, AfterViewInit, OnDestroy {
       await navigator.clipboard.writeText(RULE_SAMPLE);
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1800);
-    } catch { }
+    } catch {  }
   }
+
 
   onDragStart(c: BarItem, ev: DragEvent): void {
     if (!c.draft) { ev.preventDefault(); return; }

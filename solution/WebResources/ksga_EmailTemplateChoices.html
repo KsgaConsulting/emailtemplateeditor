@@ -34,6 +34,11 @@
         var Ksga = Ksga || {};
         Ksga.EmailTemplate = Ksga.EmailTemplate || {};
 
+        /*
+         * Options d'un paramètre de type Choix / Choix multiples, saisies comme les catégories (tags : ajout / retrait).
+         * Colonne ksga_choices (masquée sur le formulaire) : une option par ligne, « libellé » ou « valeur|libellé ».
+         * Le tag affiche le libellé : c'est ce que l'utilisateur voit dans le sélecteur de template.
+         */
         Ksga.EmailTemplate.ChoicesEditor = (function () {
 
             var M = Ksga.EmailTemplate.Messages;
@@ -42,6 +47,7 @@
 
             function $(id) { return document.getElementById(id); }
 
+            /* « valeur|libellé » -> { value, label } ; sans « | », la valeur est le libellé. */
             function parseLine(line) {
                 var text = String(line || "").trim();
                 var i = text.indexOf("|");
@@ -157,11 +163,12 @@
                 }
             };
 
+            /* Comme les catégories : la page s'attache seule au formulaire parent (Xrm.Page). */
             if (window.parent !== window) {
                 window.addEventListener("load", function () {
                     M.detectLanguage();
                     document.documentElement.lang = M.language;
-                    try { api.init(window.parent.Xrm.Page, "ksga_choices"); } catch (e) { }
+                    try { api.init(window.parent.Xrm.Page, "ksga_choices"); } catch (e) { /* le formulaire appellera init */ }
                 });
             }
 

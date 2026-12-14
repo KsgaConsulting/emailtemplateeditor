@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AppInfo, AppSettings, ButtonInfo, ButtonSpec, CommandInfo, ImageResource, Cell, TableInfo, DEFAULT_SETTINGS, Def, DraftEmail, EnvVar, Launch, TemplateInfo, templateMode, ParamDef, datePolicy, paramType, parseChoices, FieldMeta, LookupMeta, OptionMeta, RecordHit, RelationMeta, RecordInfo, TestData, catalog, emptyDefinition } from './model';
 import { tr } from './i18n';
+import { ExportParam, ExportTemplate, PARAM_COLUMNS, TEMPLATE_COLUMNS, Target, TemplateRow, Writer, paramFromRow, templateFromRow } from './transfer';
 
 export interface LoadResult {
   record: RecordInfo;
@@ -45,22 +46,41 @@ export abstract class Repository {
   abstract openEmail(id: string): Promise<void>;
   abstract openSettings(): void;
   abstract closeDialog(): boolean;
+  abstract environmentName(): string;
+  abstract transferList(): Promise<TemplateRow[]>;
+  abstract exportTemplates(ids: string[]): Promise<ExportTemplate[]>;
+  abstract transferTarget(): Target;
+  abstract transferWriter(): Writer;
 }
 
 const TABLE = 'ksga_emailtemplate';
 const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export function launchMode(search: string): 'selector' | 'settings' | null {
+export function launchMode(search: string): 'selector' | 'settings' | 'transfer' | null {
   const q = new URLSearchParams(search);
   if (q.get('mode') === 'settings') return 'settings';
+  if (q.get('mode') === 'transfer') return 'transfer';
   const data = q.get('data');
   if (!data) return null;
   try {
     const m = JSON.parse(data)?.mode;
-    return m === 'settings' ? 'settings' : readLaunch(search) ? 'selector' : null;
+    return m === 'settings' ? 'settings' : m === 'transfer' ? 'transfer' : readLaunch(search) ? 'selector' : null;
   } catch {
     return null;
   }
+}
+
+export function readTransfer(search: string): { tab: 'export' | 'import'; ids: string[] } {
+  const q = new URLSearchParams(search);
+  let tab: string = q.get('tab') ?? '';
+  let ids: unknown[] = [];
+  try {
+    const o = JSON.parse(q.get('data') ?? '{}');
+    if (typeof o.tab === 'string') tab = o.tab;
+    if (Array.isArray(o.ids)) ids = o.ids;
+  } catch {  }
+  const clean = ids.map((v) => String(v).replace(/[{}]/g, '').toLowerCase()).filter((v) => GUID.test(v));
+  return { tab: tab === 'import' ? 'import' : 'export', ids: [...new Set(clean)] };
 }
 
 export function readLaunch(search: string): Launch | null {
@@ -361,7 +381,7 @@ export class XrmRepository extends Repository {
         categories = String(p?.value ?? '').split('|').map((c) => c.trim()).filter(Boolean);
         ruleWebResource = strings[3] ?? '';
         ruleFunction = strings[4] ?? '';
-      } catch { }
+      } catch {  }
       const appId = String(a._appmoduleid_value ?? '');
       return {
         id: String(a.appactionid), table: String(a.contextvalue ?? ''), appId, appName: apps.find((x) => x.id === appId)?.name ?? appId,
@@ -416,7 +436,7 @@ export class XrmRepository extends Repository {
     if (!GUID_RE.test(id)) throw new Error(tr('Identifiant (GUID) invalide.'));
     const cur = await this.getData(`appactions(${id})?$select=onclickeventjavascriptparameters`);
     let old: string[] = [];
-    try { old = (JSON.parse(String(cur.onclickeventjavascriptparameters ?? '[]')) as Def[]).filter((x) => x.type === 21).map((x) => String(x.value ?? '')); } catch { }
+    try { old = (JSON.parse(String(cur.onclickeventjavascriptparameters ?? '[]')) as Def[]).filter((x) => x.type === 21).map((x) => String(x.value ?? '')); } catch {  }
     const rule = !!(spec.ruleWebResource && spec.ruleFunction);
     const params = this.buttonParams([spec.categories.join('|'), old[1] ?? '', old[2] ?? '', rule ? spec.ruleWebResource ?? '' : '', rule ? spec.ruleFunction ?? '' : '']);
     await this.xrm.WebApi.updateRecord('appaction', id, {
@@ -473,6 +493,124 @@ export class XrmRepository extends Repository {
     if (!res.ok) throw new Error(tr('Requête refusée ({0})', res.status));
   }
 
+  environmentName(): string {
+    try {
+      return new URL(this.baseUrl).host;
+    } catch {
+      return '';
+    }
+  }
+
+  async transferList(): Promise<TemplateRow[]> {
+    const [t, p] = await Promise.all([
+      this.getData('ksga_emailtemplates?$select=ksga_name,ksga_entityname,ksga_categories,statecode&$orderby=ksga_entityname,ksga_name'),
+      this.getData('ksga_emailtemplateparameters?$select=_ksga_templateid_value'),
+    ]);
+    const counts = new Map<string, number>();
+    for (const r of p.value as Def[]) {
+      const k = String(r._ksga_templateid_value ?? '').toLowerCase();
+      counts.set(k, (counts.get(k) ?? 0) + 1);
+    }
+    return (t.value as Def[]).map((r) => ({
+      id: String(r.ksga_emailtemplateid).toLowerCase(),
+      name: String(r.ksga_name ?? ''),
+      entityName: String(r.ksga_entityname ?? ''),
+      categories: String(r.ksga_categories ?? '').split('|').map((c) => c.trim()).filter(Boolean),
+      state: Number(r.statecode) === 1 ? 1 : 0,
+      params: counts.get(String(r.ksga_emailtemplateid).toLowerCase()) ?? 0,
+    }));
+  }
+
+  private async viewName(id: string): Promise<string | undefined> {
+    try {
+      const j = await this.getData(`savedqueries(${id})?$select=name`);
+      return j.name ? String(j.name) : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  private async paramsOf(templateId: string, withViewName: boolean): Promise<ExportParam[]> {
+    const j = await this.getData(
+      `ksga_emailtemplateparameters?$select=ksga_emailtemplateparameterid,${PARAM_COLUMNS}&$filter=_ksga_templateid_value eq ${templateId}&$orderby=ksga_sortorder asc,ksga_name asc`,
+    );
+    return Promise.all((j.value as Def[]).map(async (r) => paramFromRow(r, withViewName && r.ksga_lookupviewid ? await this.viewName(String(r.ksga_lookupviewid).replace(/[{}]/g, '')) : undefined)));
+  }
+
+  async exportTemplates(ids: string[]): Promise<ExportTemplate[]> {
+    const out: ExportTemplate[] = [];
+    for (const id of ids.filter((x) => GUID_RE.test(x))) {
+      const row = await this.getData(`ksga_emailtemplates(${id})?$select=${TEMPLATE_COLUMNS}`);
+      out.push(templateFromRow({ ...row, ksga_emailtemplateid: id }, await this.paramsOf(id, true)));
+    }
+    return out;
+  }
+
+  transferTarget(): Target {
+    const entities = new Map<string, Promise<boolean>>();
+    const attributes = new Map<string, Promise<Set<string>>>();
+    const lookups = new Map<string, Promise<Map<string, string>>>();
+    let envNames: Promise<Set<string>> | null = null;
+    const notFound = (e: unknown): boolean => /404|introuvable|not found|0x80060888/i.test(String((e as Error)?.message ?? e));
+    const attrs = (entity: string): Promise<Set<string>> => {
+      if (!attributes.has(entity)) {
+        attributes.set(entity, this.getData(`EntityDefinitions(LogicalName='${encodeURIComponent(entity)}')/Attributes?$select=LogicalName`).then((j) => new Set((j.value as Def[]).map((a) => String(a.LogicalName).toLowerCase()))).catch(() => new Set<string>()));
+      }
+      return attributes.get(entity) as Promise<Set<string>>;
+    };
+    const lookupMap = (entity: string): Promise<Map<string, string>> => {
+      if (!lookups.has(entity)) {
+        lookups.set(entity, this.getData(`EntityDefinitions(LogicalName='${encodeURIComponent(entity)}')/Attributes/Microsoft.Dynamics.CRM.LookupAttributeMetadata?$select=LogicalName,Targets`).then((j) => new Map((j.value as Def[]).map((a) => [String(a.LogicalName).toLowerCase(), String((a.Targets ?? [])[0] ?? '')] as [string, string]))).catch(() => new Map<string, string>()));
+      }
+      return lookups.get(entity) as Promise<Map<string, string>>;
+    };
+    return {
+      entityExists: (name) => {
+        if (!SAFE.test(name)) return Promise.resolve(false);
+        if (!entities.has(name)) entities.set(name, this.getData(`EntityDefinitions(LogicalName='${name}')?$select=LogicalName`).then(() => true).catch(() => false));
+        return entities.get(name) as Promise<boolean>;
+      },
+      lookupTarget: async (entity, via) => (SAFE.test(entity) ? (await lookupMap(entity)).get(via.toLowerCase()) || null : null),
+      fieldExists: async (entity, attribute) => SAFE.test(entity) && (await attrs(entity)).has(attribute.toLowerCase()),
+      envExists: async (name) => {
+        envNames ??= this.getData('environmentvariabledefinitions?$select=schemaname').then((j) => new Set((j.value as Def[]).map((d) => String(d.schemaname).toLowerCase())));
+        return (await envNames).has(name.toLowerCase());
+      },
+      template: async (id) => {
+        try {
+          const row = await this.getData(`ksga_emailtemplates(${id})?$select=${TEMPLATE_COLUMNS}`);
+          return templateFromRow({ ...row, ksga_emailtemplateid: id });
+        } catch (e) {
+          if (notFound(e)) return null;
+          throw e;
+        }
+      },
+      parameters: (templateId) => this.paramsOf(templateId, false),
+      viewId: async (table, name) => {
+        if (!SAFE.test(table)) return null;
+        const j = await this.getData(`savedqueries?$select=savedqueryid&$filter=returnedtypecode eq '${table}' and name eq '${name.replace(/'/g, "''")}' and statecode eq 0&$top=1`);
+        const id = (j.value as Def[])[0]?.savedqueryid;
+        return id ? String(id).toLowerCase() : null;
+      },
+    };
+  }
+
+  transferWriter(): Writer {
+    const target = this.transferTarget();
+    const entity = (kind: 'template' | 'parameter'): string => (kind === 'template' ? TABLE : 'ksga_emailtemplateparameter');
+    return {
+      createTemplate: async (id, columns) => { await this.xrm.WebApi.createRecord(TABLE, { ksga_emailtemplateid: id, ...columns }); },
+      updateTemplate: async (id, columns) => { await this.xrm.WebApi.updateRecord(TABLE, id, columns); },
+      createParam: async (templateId, id, columns) => {
+        await this.xrm.WebApi.createRecord('ksga_emailtemplateparameter', { ksga_emailtemplateparameterid: id, ...columns, 'ksga_templateid@odata.bind': `/ksga_emailtemplates(${templateId})` });
+      },
+      updateParam: async (id, columns) => { await this.xrm.WebApi.updateRecord('ksga_emailtemplateparameter', id, columns); },
+      setState: async (kind, id, state) => { await this.xrm.WebApi.updateRecord(entity(kind), id, { statecode: state, statuscode: state === 1 ? 2 : 1 }); },
+      existingTemplate: (id) => target.template(id),
+      existingParams: (templateId) => target.parameters(templateId),
+    };
+  }
+
   async sendEmail(id: string): Promise<void> {
     if (!GUID_RE.test(id)) throw new Error(tr('Identifiant (GUID) invalide.'));
     const res = await fetch(`${this.baseUrl}/api/data/v9.2/emails(${id})/Microsoft.Dynamics.CRM.SendEmail`, {
@@ -483,7 +621,7 @@ export class XrmRepository extends Repository {
     });
     if (!res.ok) {
       let detail = '';
-      try { detail = (await res.json()).error?.message ?? ''; } catch { }
+      try { detail = (await res.json()).error?.message ?? ''; } catch {  }
       throw new Error(detail || tr('Requête refusée ({0})', res.status));
     }
   }
@@ -526,6 +664,7 @@ export class XrmRepository extends Repository {
     }
   }
 
+
   readonly canPick = typeof this.xrm?.Utility?.lookupObjects === 'function';
 
   async pickRecord(entity: string, viewId?: string): Promise<RecordHit | null> {
@@ -545,7 +684,7 @@ export class XrmRepository extends Repository {
     });
     if (!res.ok) {
       let detail = '';
-      try { detail = (await res.json()).error?.message ?? ''; } catch { }
+      try { detail = (await res.json()).error?.message ?? ''; } catch {  }
       throw new Error(tr('Requête refusée ({0})', res.status) + (detail ? ' : ' + detail : ''));
     }
     return res.json();
@@ -834,6 +973,69 @@ export class LocalRepository extends Repository {
     this.localButtons = this.localButtons.filter((b) => b.id !== id);
   }
 
+  private localStore = new Map<string, ExportTemplate>();
+
+  environmentName(): string {
+    return 'local';
+  }
+
+  private sampleTemplates(): ExportTemplate[] {
+    const doc = JSON.stringify({ schemaVersion: 1, language: 1036, status: 'draft', model: { root: { fields: ['name'] }, params: [] }, subject: [], body: '<p>Bonjour</p>' });
+    return [
+      { id: '00000000-0000-0000-0000-0000000000a1', name: 'Opportunité – Suivi (exemple)', description: 'Exemple local', mode: 543210001, entityName: 'opportunity', categories: ['Client', 'Suivi'], state: 0, document: doc, parameters: [{ id: '00000000-0000-0000-0000-0000000000b1', key: 'discount', name: 'Remise', type: 543210006, required: false, sortOrder: 10, state: 0, min: 0, max: 30 }] },
+      { id: '00000000-0000-0000-0000-0000000000a2', name: 'Contact – Bienvenue (exemple)', description: '', mode: 543210000, entityName: 'contact', categories: ['Client'], state: 0, document: doc, parameters: [] },
+      { id: '00000000-0000-0000-0000-0000000000a3', name: 'Compte – Revue (inactif)', description: '', mode: 543210002, entityName: 'account', categories: [], state: 1, document: doc, parameters: [] },
+    ];
+  }
+
+  async transferList(): Promise<TemplateRow[]> {
+    return this.sampleTemplates().map((t) => ({ id: t.id, name: t.name, entityName: t.entityName, categories: t.categories, state: t.state, params: t.parameters.length }));
+  }
+
+  async exportTemplates(ids: string[]): Promise<ExportTemplate[]> {
+    return this.sampleTemplates().filter((t) => ids.includes(t.id));
+  }
+
+  transferTarget(): Target {
+    const known = ['opportunity', 'contact', 'account', 'systemuser'];
+    return {
+      entityExists: async (n) => known.includes(n),
+      lookupTarget: async () => 'contact',
+      fieldExists: async () => true,
+      envExists: async () => true,
+      template: async (id) => this.localStore.get(id) ?? null,
+      parameters: async (id) => this.localStore.get(id)?.parameters ?? [],
+      viewId: async () => null,
+    };
+  }
+
+  transferWriter(): Writer {
+    const target = this.transferTarget();
+    return {
+      createTemplate: async (id, c) => { this.localStore.set(id, { id, name: String(c['ksga_name']), description: String(c['ksga_description'] ?? ''), mode: Number(c['ksga_mode']), entityName: String(c['ksga_entityname']), categories: String(c['ksga_categories'] ?? '').split('|').filter(Boolean), state: 0, document: (c['ksga_jsontemplate'] as string | null) ?? null, parameters: [] }); },
+      updateTemplate: async (id, c) => {
+        const t = this.localStore.get(id);
+        if (t) this.localStore.set(id, { ...t, name: 'ksga_name' in c ? String(c['ksga_name']) : t.name });
+      },
+      createParam: async (templateId, id, c) => {
+        const t = this.localStore.get(templateId);
+        if (t) {
+          const p: ExportParam = { id, key: String(c['ksga_key']), name: String(c['ksga_name']), type: Number(c['ksga_type']), required: !!c['ksga_required'], sortOrder: Number(c['ksga_sortorder'] ?? 0), state: 0 };
+          if (c['ksga_min'] !== null && c['ksga_min'] !== undefined) p.min = Number(c['ksga_min']);
+          if (c['ksga_max'] !== null && c['ksga_max'] !== undefined) p.max = Number(c['ksga_max']);
+          if (c['ksga_hint']) p.hint = String(c['ksga_hint']);
+          t.parameters = [...t.parameters, p];
+        }
+      },
+      updateParam: async () => {  },
+      setState: async (kind, id, state) => {
+        if (kind === 'template') { const t = this.localStore.get(id); if (t) this.localStore.set(id, { ...t, state }); }
+      },
+      existingTemplate: (id) => target.template(id),
+      existingParams: (id) => target.parameters(id),
+    };
+  }
+
   async publishButtons(): Promise<void> {
   }
 
@@ -870,6 +1072,7 @@ export class LocalRepository extends Repository {
   async options(): Promise<OptionMeta[]> {
     throw new Error(tr('Les métadonnées ne sont disponibles que dans Dataverse.'));
   }
+
 
   readonly canPick = false;
 

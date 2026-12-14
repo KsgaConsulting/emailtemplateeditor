@@ -199,7 +199,7 @@ export class SettingsApp {
       await navigator.clipboard.writeText(this.redirect);
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1800);
-    } catch { }
+    } catch {  }
   }
 
   async save(): Promise<void> {

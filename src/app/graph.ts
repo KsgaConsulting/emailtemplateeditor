@@ -47,12 +47,12 @@ export class GraphOutlook {
       try {
         const r = await app.acquireTokenSilent({ scopes: SCOPES, account });
         return { token: r.accessToken, account: r.account?.username ?? account.username };
-      } catch { }
+      } catch {  }
     }
     if (this.settings.graphSignIn !== 'popup') try {
       const r = await app.ssoSilent({ scopes: SCOPES, loginHint: this.loginHint || undefined });
       return { token: r.accessToken, account: r.account?.username ?? this.loginHint };
-    } catch { }
+    } catch {  }
     if (!interactive) throw new Error(tr('Connexion Microsoft requise.'));
     const r = await app.acquireTokenPopup({ scopes: SCOPES, loginHint: this.loginHint || undefined });
     return { token: r.accessToken, account: r.account?.username ?? this.loginHint };
@@ -64,7 +64,7 @@ export class GraphOutlook {
 
   private async fail(res: Response): Promise<Error> {
     let detail = '';
-    try { detail = (await res.json()).error?.message ?? ''; } catch { }
+    try { detail = (await res.json()).error?.message ?? ''; } catch {  }
     return new Error(detail || tr('Requête refusée ({0})', res.status));
   }
 

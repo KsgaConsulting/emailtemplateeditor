@@ -34,6 +34,7 @@ const TAG_FORMATS = new Set(['spanStyle', 'bold', 'italic', 'underline', 'strike
 const TAG_SIZES: Record<string, string> = { '1': '10px', '2': '13px', '3': '16px', '4': '18px', '5': '24px', '6': '32px' };
 type RcpKey = 'to' | 'cc' | 'bcc';
 
+
 function condHeader(def: Def, id: string): string {
   const p = conditionParts(def, id);
   const actions =
@@ -248,7 +249,7 @@ function editorToSubject(el: HTMLElement, prev: Def[]): Def[] {
       const raw = n.getAttribute('data-raw');
       const ref = n.getAttribute('data-ref');
       if (raw) {
-        try { out.push(JSON.parse(raw)); } catch { }
+        try { out.push(JSON.parse(raw)); } catch {  }
       } else if (ref) {
         const old = prevTags.find((t, i) => i >= tagIndex && t.ref === ref);
         tagIndex = old ? prevTags.indexOf(old) + 1 : tagIndex;
@@ -258,6 +259,7 @@ function editorToSubject(el: HTMLElement, prev: Def[]): Def[] {
   });
   return out;
 }
+
 
 const IMAGE_MAX_WIDTH = 800;
 const IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
@@ -488,6 +490,7 @@ export class EditorPane {
     return Array.from(map, ([name, items]) => ({ name, items }));
   }
 
+
   recipients(key: RcpKey): Def[] {
     return this.store.def()?.recipients?.[key] ?? [];
   }
@@ -530,6 +533,7 @@ export class EditorPane {
     this.store.ensureLabel(ref);
     this.mutateRcp(key, (l) => [...l, { kind: 'tag', ref }]);
   }
+
 
   @HostListener('document:selectionchange')
   onSelectionChange(): void {
@@ -578,7 +582,7 @@ export class EditorPane {
     document.execCommand('styleWithCSS', false, cmd === 'foreColor' || cmd === 'hiliteColor' ? 'true' : 'false');
     if (cmd === 'spanStyle') {
       let css: Record<string, string> = {};
-      try { css = JSON.parse(value ?? '{}'); } catch { }
+      try { css = JSON.parse(value ?? '{}'); } catch {  }
       this.styleSelection(css);
     } else document.execCommand(cmd, false, value);
     if (tags.length) {
@@ -703,7 +707,7 @@ export class EditorPane {
         case 'fontSize': if (value && TAG_SIZES[value]) ensure().style.fontSize = TAG_SIZES[value]; break;
         case 'spanStyle': {
           let css: Record<string, string> = {};
-          try { css = JSON.parse(value ?? '{}'); } catch { }
+          try { css = JSON.parse(value ?? '{}'); } catch {  }
           for (const [k, v] of Object.entries(css)) if (v) ensure().style.setProperty(k, v);
           break;
         }
@@ -759,6 +763,7 @@ export class EditorPane {
     }
     return (nodes.find((n) => n.nodeType === Node.ELEMENT_NODE) as Element | undefined) ?? null;
   }
+
 
   private tableContext(): { el: HTMLElement; table: HTMLTableElement; cell: HTMLTableCellElement; cells: HTMLTableCellElement[] } | null {
     const el = this.bodyEl()?.nativeElement;
@@ -913,6 +918,7 @@ export class EditorPane {
     this.refreshTableState();
   }
 
+
   insertFromSelect(e: Event): void {
     const sel = e.target as HTMLSelectElement;
     const ref = sel.value;
@@ -959,6 +965,7 @@ export class EditorPane {
     this.insertHtmlAtCaret(el, tableBlock(def, id) + '<p><br></p>', { block: true });
     this.syncBody();
   }
+
 
   openCondition(id: string | null): void {
     this.condDlg.set({ id });
@@ -1066,6 +1073,7 @@ export class EditorPane {
     this.syncBody();
   }
 
+
   onPaperDblClick(e: MouseEvent): void {
     const tag = (e.target as HTMLElement).closest('[data-ksga="tag"]');
     if (!tag || !this.bodyEl()?.nativeElement.contains(tag)) return;
@@ -1086,6 +1094,7 @@ export class EditorPane {
     });
     this.tagDlg.set(null);
   }
+
 
   linkOptions(id: string | null): Def | null {
     return id ? (this.store.def()?.linkOptions?.[id] ?? null) : null;
@@ -1117,6 +1126,7 @@ export class EditorPane {
     if (a instanceof HTMLElement) applyLinkLook(a, res.options);
     this.syncBody();
   }
+
 
   tableDef(id: string | null): Def | null {
     return id ? ((this.store.def()?.model?.tables ?? []) as Def[]).find((t) => t.id === id) ?? null : null;
@@ -1151,6 +1161,7 @@ export class EditorPane {
       this.store.update((d) => { d.model.tables = (d.model.tables ?? []).filter((t: Def) => t.id !== id); });
     }
   }
+
 
   async onPaste(e: ClipboardEvent): Promise<void> {
     const files = Array.from(e.clipboardData?.files ?? []).filter(isImageFile);
@@ -1211,6 +1222,7 @@ export class EditorPane {
     const img = Array.from(el.querySelectorAll('img')).find((i) => i.getAttribute('src') === src);
     if (img) this.selectImage(img);
   }
+
 
   private selectImage(img: HTMLImageElement): void {
     this.imgEl = img;
@@ -1414,6 +1426,7 @@ export class EditorPane {
     this.imgSel.set(null);
     this.syncBody();
   }
+
 
   private blocksInRange(el: HTMLElement): HTMLElement[] {
     const sel = window.getSelection();
@@ -1663,6 +1676,7 @@ export class EditorPane {
     }
     this.syncBody();
   }
+
 
   syncBody(): void {
     const el = this.bodyEl()?.nativeElement;

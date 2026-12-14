@@ -55,6 +55,7 @@ const MODE_LABEL: Record<TemplateMode, string> = {
     .mode.check { background: #e8eeff; color: #1b3aa6; }
     .mode.send { background: #fff0dc; color: #8a4b00; }
     .empty { padding: 40px 12px; text-align: center; color: #566074; font-size: 14px; }
+    
     .sel-body.check { display: flex; flex-direction: column; overflow: hidden; }
     .cols { display: grid; grid-template-columns: minmax(280px, 380px) minmax(0, 1fr); gap: 18px; align-items: stretch; flex: 1; min-height: 0; }
     .cols > .side { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow: auto; }

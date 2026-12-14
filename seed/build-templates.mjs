@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs';
 
 const STATUS = process.env.KSGA_STATUS || 'draft';
 
+
 const FIELD_LABELS = {
   contact: { firstname: 'Prénom', lastname: 'Nom', fullname: 'Nom complet', emailaddress1: 'E-mail', telephone1: 'Téléphone', mobilephone: 'Mobile', jobtitle: 'Fonction', address1_city: 'Ville' },
   account: { name: 'Nom du compte', emailaddress1: 'E-mail', telephone1: 'Téléphone', websiteurl: 'Site web', address1_city: 'Ville', address1_line1: 'Adresse', address1_postalcode: 'Code postal', numberofemployees: 'Effectif', revenue: 'Chiffre d’affaires' },
@@ -35,6 +36,7 @@ const TBL = 'role="presentation" cellpadding="0" cellspacing="0" border="0"';
 const NOBORDER = 'data-borders="none|solid|1|#cfd5e3"';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 
 function make({ name, entity, categories, links = [], subject, to, cc = [], description, build, params = [], mode = 'check' }) {
   const used = new Set();
@@ -216,6 +218,7 @@ function make({ name, entity, categories, links = [], subject, to, cc = [], desc
   return { name, entity, categories, mode, description, params, json: JSON.stringify(def) };
 }
 
+
 const col = (ref, header, extra = {}) => ({ ref, header, ...extra });
 const money = { align: 'right', format: { kind: 'money', currency: 'EUR', decimals: 0 } };
 const date = { format: { kind: 'date', pattern: 'dd/MM/yyyy' } };
@@ -258,6 +261,7 @@ const tDevis = (h) => h.table({
 });
 
 const T = [];
+
 
 T.push(make({
   name: 'Contact – Bienvenue et présentation',
@@ -439,6 +443,7 @@ T.push(make({
     h.sign(),
 }));
 
+
 T.push(make({
   name: 'Compte – Bienvenue chez nos clients',
   entity: 'account', categories: 'Client|Onboarding', links: [LINKS.contactPrincipal, LINKS.proprietaire],
@@ -619,6 +624,7 @@ T.push(make({
     ) +
     h.btn(['Ouvrir le compte'], ['@ctx.recordUrl'], { bg: RED }),
 }));
+
 
 T.push(make({
   name: 'Opportunité – Confirmation de notre offre',
@@ -833,6 +839,7 @@ T.push(make({
     h.sign() +
     h.foot('Proposition valable jusqu’à la date de décision souhaitée. Prix hors taxes.'),
 }));
+
 
 const quote = (html) => `<p style="border-left: 3px solid #9aa3b5; padding: 2px 14px; font-style: italic;">${html}</p>`;
 

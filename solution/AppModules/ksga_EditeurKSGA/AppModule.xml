@@ -2,7 +2,7 @@
 <AppModule>
   <UniqueName>ksga_EditeurKSGA</UniqueName>
   <IntroducedVersion>1.0.0.0</IntroducedVersion>
-  <WebResourceId>953b9fac-1e5e-e611-80d6-00155ded156f</WebResourceId>
+  <WebResourceId>b8a1f6c3-2d47-4e90-a5b2-6c0d9e3f7a15</WebResourceId>
   <OptimizedFor></OptimizedFor>
   <statecode>0</statecode>
   <statuscode>1</statuscode>
@@ -19,10 +19,10 @@
     <Role id="{119f245c-3cc8-4b62-b31c-d1a046ced15d}" />
   </AppModuleRoleMaps>
   <LocalizedNames>
-    <LocalizedName description="Éditeur KSGA" languagecode="1033" />
+    <LocalizedName description="KSGA Email Templates" languagecode="1033" />
   </LocalizedNames>
   <Descriptions>
-    <Description description="Éditeur de templates e-mail KSGA (2026-11-06T16:05:20.427Z)" languagecode="1033" />
+    <Description description="Éditeur de templates d’e-mail KSGA" languagecode="1033" />
   </Descriptions>
   <appsettings>
     <appsetting settingdefinitionid.uniquename="AppChannel">

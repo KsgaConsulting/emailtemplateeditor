@@ -3,7 +3,7 @@
   <SolutionManifest>
     <UniqueName>KsgaEmailTemplate</UniqueName>
     <LocalizedNames>
-      <LocalizedName description="Éditeur KSGA" languagecode="1033" />
+      <LocalizedName description="KsgaEmailTemplate" languagecode="1033" />
     </LocalizedNames>
     <Descriptions>
       <Description description="Template e-mail générique : table, web resources, application." languagecode="1033" />
@@ -94,6 +94,8 @@
       <RootComponent type="61" schemaName="ksga_EmailTemplateChoices.html" behavior="0" />
       <RootComponent type="61" schemaName="ksga_EmailTemplateCommands.js" behavior="0" />
       <RootComponent type="61" schemaName="ksga_EmailTemplateEditIcon.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateImportIcon.svg" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateExportIcon.svg" behavior="0" />
       <RootComponent type="61" schemaName="ksga_EmailTemplateEditorCommand.js" behavior="0" />
       <RootComponent type="61" schemaName="ksga_EmailTemplateEntityPicker.html" behavior="0" />
       <RootComponent type="61" schemaName="ksga_EmailTemplateForm.js" behavior="0" />
@@ -134,7 +136,7 @@
         <Required type="61" schemaName="msdyn_/Images/AppModule_Default_Icon.png" displayName="msdyn_/Images/AppModule_Default_Icon.png" solution="AppModuleWebResources (2.5)">
           <package appName="AppModule Web Resources Package" version="2.5">AppModuleWebResources (2.5)</package>
         </Required>
-        <Dependent type="80" schemaName="ksga_EditeurKSGA" displayName="Éditeur KSGA" />
+        <Dependent type="80" schemaName="ksga_EditeurKSGA" displayName="KSGA Email Templates" />
       </MissingDependency>
       <MissingDependency>
         <Required type="SettingDefinition" displayName="AppChannel" solution="msdyn_AppFrameworkInfraExtensions (1.0.0.28)" id.uniquename="AppChannel">

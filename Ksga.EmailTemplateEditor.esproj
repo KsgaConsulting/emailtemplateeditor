@@ -10,5 +10,6 @@
     <None Remove="dist\**" />
     <None Remove="solution\**" />
     <None Remove="out\**" />
+    <None Remove="backup\**" />
   </ItemGroup>
 </Project>

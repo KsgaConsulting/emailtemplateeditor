@@ -145,7 +145,7 @@ export function splitBackground(body: string, def: Def): { inner: string; bg: Bg
   const first = kids[0];
   if (kids.length !== 1 || !(first instanceof HTMLTableElement) || !first.hasAttribute('data-bg')) return { inner: body, bg: null };
   let cfg: Def = {};
-  try { cfg = JSON.parse(first.getAttribute('data-bg') ?? '{}'); } catch { }
+  try { cfg = JSON.parse(first.getAttribute('data-bg') ?? '{}'); } catch {  }
   const td = first.querySelector('td');
   if (!td) return { inner: body, bg: null };
   const out = td.getAttribute('background') ?? '';

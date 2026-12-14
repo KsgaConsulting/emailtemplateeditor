@@ -1,5 +1,6 @@
 import { Def } from './model';
 
+
 export interface TableStyle {
   template: string;
   accent: string;

@@ -21,7 +21,7 @@ function crmLang(): Lang {
     try {
       const lcid = (get() as any)?.Xrm?.Utility?.getGlobalContext?.()?.userSettings?.languageId;
       if (typeof lcid === 'number') return BY_PRIMARY[lcid & 0x3ff] ?? 'en';
-    } catch { }
+    } catch {  }
   }
   return 'en';
 }
@@ -30,7 +30,7 @@ function initial(): Lang {
   try {
     const v = localStorage.getItem(KEY);
     if (LANGS.some((l) => l.code === v)) return v as Lang;
-  } catch { }
+  } catch {  }
   return crmLang();
 }
 
@@ -38,7 +38,7 @@ export const lang = signal<Lang>(initial());
 
 export function setLang(l: Lang): void {
   lang.set(l);
-  try { localStorage.setItem(KEY, l); } catch { }
+  try { localStorage.setItem(KEY, l); } catch {  }
   if (typeof document !== 'undefined') document.documentElement.lang = l;
 }
 

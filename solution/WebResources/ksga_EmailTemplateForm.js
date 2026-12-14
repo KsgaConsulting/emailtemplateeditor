@@ -31,12 +31,27 @@ Ksga.EmailTemplate.Form = {
         self.isCreate = self.formContext.ui.getFormType() === self.formTypeCreate;
 
         Ksga.EmailTemplate.Messages.detectLanguage();
+        Ksga.EmailTemplate.Form.labelTabs(self.formContext);
 
         self.lockControls();
         self.hideCategoriesField();
         self.initCategories();
         self.initEntityPicker();
         self.refreshPreview();
+
+    },
+
+    labelTabs: function (formContext) {
+
+        var labels = { tab_general: "form.tab.general", tab_parameters: "form.tab.parameters" };
+
+        Object.keys(labels).forEach(function (name) {
+            var tab = formContext.ui.tabs.get(name);
+
+            if (tab) {
+                tab.setLabel(Ksga.EmailTemplate.Messages.t(labels[name]));
+            }
+        });
 
     },
 
@@ -414,6 +429,7 @@ Ksga.EmailTemplate.ParameterForm = {
         var formContext = executionContext.getFormContext();
 
         Ksga.EmailTemplate.Messages.detectLanguage();
+        Ksga.EmailTemplate.Form.labelTabs(formContext);
         P.refresh(formContext);
         P.initChoices(formContext);
         P.initLookupPickers(formContext);

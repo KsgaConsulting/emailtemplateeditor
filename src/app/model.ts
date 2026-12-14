@@ -412,6 +412,7 @@ export function validate(def: Def): string[] {
   return p;
 }
 
+
 export interface Cell {
   raw: unknown;
   text?: string;
@@ -430,6 +431,7 @@ export interface TestData {
   warnings: string[];
   missing: Set<string>;
 }
+
 
 export interface ButtonStyle {
   bg: string;
@@ -493,6 +495,7 @@ export function readableOn(bg: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
   return (r * 299 + g * 587 + b * 114) / 1000 > 150 ? '#1b2030' : '#ffffff';
 }
+
 
 export const NAMED_PROPS = ['font-size', 'font-weight', 'font-style', 'color', 'line-height', 'text-align', 'letter-spacing', 'text-transform', 'font-family', 'margin-top', 'margin-bottom'];
 

@@ -21,6 +21,7 @@ Ksga.EmailTemplate.Preview = {
 
     safeStyleValue: /^[#A-Za-z0-9 ,.%'"()-]+$/,
 
+
     parseDefinition: function (text) {
 
         if (text === null || text === undefined || String(text).trim() === "") {
@@ -40,6 +41,7 @@ Ksga.EmailTemplate.Preview = {
         }
 
     },
+
 
     label: function (ref, definition) {
 
@@ -111,6 +113,7 @@ Ksga.EmailTemplate.Preview = {
         return text + " " + this.formatValue(rule.value, (definition.valueLabels || {})[rule.ref]);
 
     },
+
 
     element: function (doc, tag, className, text) {
 

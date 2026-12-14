@@ -1,6 +1,7 @@
 import { Cell, Def, TestData, buttonCss, buttonLinkCss, buttonStyleOf, esc, labelOf } from './model';
 import { tr } from './i18n';
 
+
 export interface Fmt {
   culture: string;
   timeZone: string;
@@ -31,6 +32,7 @@ export function formatSettings(def: Def): Fmt {
     onEmpty: def?.settings?.onEmpty,
   };
 }
+
 
 const isEmpty = (v: unknown) => v === null || v === undefined || v === '';
 
@@ -95,6 +97,7 @@ function withEmpty(text: string, opts: Def | undefined, fmt: Fmt): string {
   return fmt.onEmpty?.mode === 'defaultText' ? fmt.onEmpty.text ?? '' : '';
 }
 
+
 const DATE_RE = /^\d{4}-\d{2}-\d{2}/;
 
 function same(a: unknown, b: unknown): boolean {
@@ -156,6 +159,7 @@ export function evalNode(node: Def, scope: Scope): boolean {
   return evalRule(node, scope);
 }
 
+
 const ALLOWED = new Set(['p', 'br', 'div', 'span', 'strong', 'b', 'em', 'i', 'u', 's', 'strike', 'sub', 'sup', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'blockquote', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'a', 'font', 'img']);
 const DROP = new Set(['script', 'style', 'iframe', 'object', 'embed', 'link', 'meta', 'template', 'noscript', 'svg', 'math', 'form', 'input', 'button', 'textarea', 'select', 'base', 'frame', 'frameset']);
 const STYLE_OK = new Set(['color', 'background-color', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-decoration', 'text-align', 'border', 'border-collapse', 'padding', 'width', 'display', 'border-radius', 'margin', 'line-height', 'vertical-align', 'max-width', 'height', 'border-top', 'border-right', 'border-bottom', 'border-left', 'border-color', 'border-width', 'border-style', 'letter-spacing', 'text-transform', 'font-weight', 'background-size', 'background-repeat', 'background-position', 'list-style-type', 'text-indent', 'margin-left', 'margin-top', 'margin-bottom', 'margin-right', 'padding-left']);
@@ -207,6 +211,7 @@ function clean(node: Element): void {
     }
   }
 }
+
 
 export function buildTable(doc: Document, t: Def, rows: Map<string, Cell>[], def: Def, fmt: Fmt, notes: string[], testData: TestData): Node {
   const rowScope = (r: Map<string, Cell>): Scope => ({ get: (ref) => r.get(ref.toLowerCase()), rows: () => 0, skip: (ref) => testData.missing.has(ref.toLowerCase()) });
@@ -301,6 +306,7 @@ export function buildTable(doc: Document, t: Def, rows: Map<string, Cell>[], def
   if (totals.length) table.appendChild(totalRow(tr('Total général'), totals, data, ''));
   return table;
 }
+
 
 export function renderMessage(def: Def, data: TestData): Rendered {
   const fmt = formatSettings(def);

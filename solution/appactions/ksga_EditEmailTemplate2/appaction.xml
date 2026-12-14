@@ -1,0 +1,38 @@
+<appaction uniquename="ksga_EditEmailTemplate2">
+  <appmoduleid>
+    <uniquename>ksga_EditeurKSGA</uniquename>
+  </appmoduleid>
+  <buttonaccessibilitytext default="Edit">
+    <label description="Edit" languagecode="1033" />
+  </buttonaccessibilitytext>
+  <buttonlabeltext default="Edit">
+    <label description="Edit" languagecode="1033" />
+  </buttonlabeltext>
+  <buttontooltipdescription default="Opens the email template editor.">
+    <label description="Opens the email template editor." languagecode="1033" />
+  </buttontooltipdescription>
+  <buttontooltiptitle default="Edit">
+    <label description="Edit" languagecode="1033" />
+  </buttontooltiptitle>
+  <context>1</context>
+  <contextvalue>ksga_emailtemplate</contextvalue>
+  <fonticon>$webresource:ksga_EmailTemplateEditIcon.svg</fonticon>
+  <hidden>0</hidden>
+  <iscustomizable>1</iscustomizable>
+  <isdisabled>0</isdisabled>
+  <isgrouptitlehidden>0</isgrouptitlehidden>
+  <location>0</location>
+  <name>ksga.ksga_emailtemplate.EditCommand2</name>
+  <onclickeventjavascriptfunctionname>Ksga.EmailTemplate.Commands.openEditor</onclickeventjavascriptfunctionname>
+  <onclickeventjavascriptparameters>[{"type":5,"value":null}]</onclickeventjavascriptparameters>
+  <onclickeventjavascriptwebresourceid>
+    <webresourceid>1a9b1e2f-ecd9-f111-84e8-7ced8d5f6ab1</webresourceid>
+  </onclickeventjavascriptwebresourceid>
+  <onclickeventtype>2</onclickeventtype>
+  <origin>0</origin>
+  <sequence>10.0000000000</sequence>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+  <type>0</type>
+  <visibilitytype>0</visibilitytype>
+</appaction>

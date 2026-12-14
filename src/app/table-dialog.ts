@@ -380,6 +380,7 @@ export class TableDialog {
     void this.loadEntities();
   }
 
+
   private mutate(fn: (d: Def) => void): void {
     const c = structuredClone(this.draft());
     fn(c);

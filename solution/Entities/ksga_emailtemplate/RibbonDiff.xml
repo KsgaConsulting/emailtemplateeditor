@@ -3,12 +3,12 @@
   <CustomActions>
     <CustomAction Id="Ksga.ksga_emailtemplate.HomepageGrid.Export.CustomAction" Location="Mscrm.HomepageGrid.ksga_emailtemplate.MainTab.Management.Controls._children" Sequence="40">
       <CommandUIDefinition>
-        <Button Id="Ksga.ksga_emailtemplate.HomepageGrid.Export" Command="Ksga.ksga_emailtemplate.ExportTemplates" LabelText="Export" ToolTipTitle="Export" ToolTipDescription="Exports the selected templates to a file that can be imported into another environment." Image16by16="$webresource:ksga_EmailTemplateExportIcon.svg" Image32by32="$webresource:ksga_EmailTemplateExportIcon.svg" TemplateAlias="o1" Sequence="40" />
+        <Button Id="Ksga.ksga_emailtemplate.HomepageGrid.Export" Command="Ksga.ksga_emailtemplate.ExportTemplates" LabelText="Export" ToolTipTitle="Export" ToolTipDescription="Exports the selected templates to a file that can be imported into another environment." ModernImage="$webresource:ksga_EmailTemplateExportIcon.svg" Image16by16="$webresource:ksga_EmailTemplateExportIcon.svg" Image32by32="$webresource:ksga_EmailTemplateExportIcon.svg" TemplateAlias="o1" Sequence="40" />
       </CommandUIDefinition>
     </CustomAction>
     <CustomAction Id="Ksga.ksga_emailtemplate.HomepageGrid.Import.CustomAction" Location="Mscrm.HomepageGrid.ksga_emailtemplate.MainTab.Management.Controls._children" Sequence="41">
       <CommandUIDefinition>
-        <Button Id="Ksga.ksga_emailtemplate.HomepageGrid.Import" Command="Ksga.ksga_emailtemplate.ImportTemplates" LabelText="Import" ToolTipTitle="Import" ToolTipDescription="Imports templates from a file exported from another environment." Image16by16="$webresource:ksga_EmailTemplateImportIcon.svg" Image32by32="$webresource:ksga_EmailTemplateImportIcon.svg" TemplateAlias="o1" Sequence="41" />
+        <Button Id="Ksga.ksga_emailtemplate.HomepageGrid.Import" Command="Ksga.ksga_emailtemplate.ImportTemplates" LabelText="Import" ToolTipTitle="Import" ToolTipDescription="Imports templates from a file exported from another environment." ModernImage="$webresource:ksga_EmailTemplateImportIcon.svg" Image16by16="$webresource:ksga_EmailTemplateImportIcon.svg" Image32by32="$webresource:ksga_EmailTemplateImportIcon.svg" TemplateAlias="o1" Sequence="41" />
       </CommandUIDefinition>
     </CustomAction>
   </CustomActions>

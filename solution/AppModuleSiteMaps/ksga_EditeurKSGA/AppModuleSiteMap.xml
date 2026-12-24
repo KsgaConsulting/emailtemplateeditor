@@ -9,9 +9,15 @@
     <Area Id="area_ksga" Title="Email templates">
       <Group Id="group_ksga" Title="Templates">
         <SubArea Id="subarea_ksga_emailtemplate" Entity="ksga_emailtemplate" Icon="$webresource:ksga_EmailTemplateNavTemplate.svg" />
-        <SubArea Id="subarea_ksga_settings" Url="$webresource:ksga_/EmailTemplateEditor/app.html?mode=settings" Client="All" PassParams="false">
+        <SubArea Id="subarea_ksga_settings" Title="Settings" Url="$webresource:ksga_/EmailTemplateEditor/app.html?mode=settings" Client="All" PassParams="false">
           <Titles>
             <Title LCID="1033" Title="Settings" />
+            <Title LCID="1036" Title="Paramètres" />
+            <Title LCID="1034" Title="Configuración" />
+            <Title LCID="3082" Title="Configuración" />
+            <Title LCID="1046" Title="Configurações" />
+            <Title LCID="2070" Title="Configurações" />
+            <Title LCID="1040" Title="Impostazioni" />
           </Titles>
         </SubArea>
       </Group>

@@ -89,7 +89,7 @@ import { Action, Issue, LogLine, TemplatePlan, TemplateRow, analyze, buildFile, 
                     <input type="checkbox" [checked]="selected().has(r.id)" (change)="toggle(r.id)" />
                     <span><b>{{ r.name }}</b>@if (r.state === 1) { <span class="chip">{{ tr('Inactif') }}</span> }</span>
                     <span>{{ r.entityName }}</span>
-                    <span>@for (c of r.categories; track c) { <span class="chip">{{ c }}</span> }</span>
+                    <span>@for (c of r.tags; track c) { <span class="chip">{{ c }}</span> }</span>
                     <span class="muted">{{ r.params === 0 ? tr('Aucun paramètre') : r.params === 1 ? tr('1 paramètre') : tr('{0} paramètres', r.params) }}</span>
                   </label>
                 } @empty {
@@ -276,7 +276,7 @@ export class TransferApp {
       await navigator.clipboard.writeText(this.exportText());
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1800);
-    } catch {  }
+    } catch { }
   }
 
   download(): void {
@@ -343,6 +343,6 @@ export class TransferApp {
       await navigator.clipboard.writeText(this.log().map((l) => this.msg(l)).join('\n'));
       this.logCopied.set(true);
       setTimeout(() => this.logCopied.set(false), 1800);
-    } catch {  }
+    } catch { }
   }
 }

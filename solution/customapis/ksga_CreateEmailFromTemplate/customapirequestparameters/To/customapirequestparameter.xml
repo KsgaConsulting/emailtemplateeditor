@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="To">
+  <description default="Optional addresses added to the To field if the email does not already have them (separated by ; or ,).">
+    <label description="Optional addresses added to the To field if the email does not already have them (separated by ; or ,)." languagecode="1033" />
+  </description>
+  <displayname default="To">
+    <label description="To" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>To</name>
+  <type>10</type>
+</customapirequestparameter>

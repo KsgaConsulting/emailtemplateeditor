@@ -1,0 +1,9 @@
+<Project>
+  <Target Name="MergeHtmlParser" AfterTargets="Build" Condition="$(Configuration.Contains('Release'))">
+    <ItemGroup>
+      <InputAssemblies Include="$(OutputPath)$(TargetName)$(TargetExt)" />
+      <InputAssemblies Include="$(OutputPath)HtmlAgilityPack.dll" />
+    </ItemGroup>
+    <ILRepack Parallel="true" DebugInfo="false" Internalize="true" InputAssemblies="@(InputAssemblies)" TargetKind="Dll" KeyFile="$(AssemblyOriginatorKeyFile)" OutputFile="$(OutputPath)$(TargetName)$(TargetExt)" LibraryPath="$(OutputPath)" />
+  </Target>
+</Project>

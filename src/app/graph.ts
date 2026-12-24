@@ -11,6 +11,19 @@ export interface GraphCheck {
   account: string;
   mailbox: boolean;
   error: string;
+  steps: string[];
+}
+
+export interface GraphIdentity {
+  hint: string;
+  objectId: string;
+}
+
+export function describeAuthError(e: unknown): string {
+  const x = e as { errorCode?: string; subError?: string; errorMessage?: string; message?: string };
+  const code = [x.errorCode, x.subError].filter(Boolean).join('/') || 'erreur';
+  const msg = String(x.errorMessage || x.message || '').replace(/\s+/g, ' ').trim();
+  return msg && !msg.startsWith(code) ? `${code} : ${msg}` : msg || code;
 }
 
 export function graphRedirectUri(): string {
@@ -19,8 +32,10 @@ export function graphRedirectUri(): string {
 
 export class GraphOutlook {
   private app: PublicClientApplication | null = null;
+  private who: GraphIdentity | null = null;
+  private trail: string[] = [];
 
-  constructor(private readonly settings: AppSettings, private readonly loginHint: string) {}
+  constructor(private readonly settings: AppSettings, private readonly identity: () => Promise<GraphIdentity>) {}
 
   get configured(): boolean {
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(this.settings.graphClientId);
@@ -32,6 +47,7 @@ export class GraphOutlook {
       this.app = new PublicClientApplication({
         auth: { clientId: this.settings.graphClientId, authority: `https://login.microsoftonline.com/${tenant}`, redirectUri: graphRedirectUri(), navigateToLoginRequestUrl: false },
         cache: { cacheLocation: 'localStorage' },
+        system: { iframeHashTimeout: 15000 },
       });
       await this.app.initialize();
     }
@@ -41,21 +57,47 @@ export class GraphOutlook {
   async token(interactive: boolean): Promise<{ token: string; account: string }> {
     if (!this.configured) throw new Error(tr('L’identifiant de l’application Microsoft n’est pas renseigné dans les paramètres.'));
     const app = await this.client();
-    const hint = this.loginHint.toLowerCase();
-    const account = app.getAllAccounts().find((a) => a.username.toLowerCase() === hint) ?? app.getAllAccounts()[0];
+    this.trail = [];
+    if (!this.who) this.who = await this.identity().catch(() => ({ hint: '', objectId: '' }));
+    const hint = this.who.hint.toLowerCase();
+    const oid = this.who.objectId.toLowerCase();
+    const account = app.getAllAccounts().find((a) => (oid && (a.localAccountId.toLowerCase() === oid || a.homeAccountId.toLowerCase().startsWith(`${oid}.`))) || (hint && a.username.toLowerCase() === hint));
     if (account) {
       try {
         const r = await app.acquireTokenSilent({ scopes: SCOPES, account });
         return { token: r.accessToken, account: r.account?.username ?? account.username };
-      } catch {  }
+      } catch (e) {
+        this.note('acquireTokenSilent', e);
+      }
+    } else {
+      this.trail.push(tr('aucune session Microsoft en cache pour {0}', this.who.hint || tr('cet utilisateur')));
     }
-    if (this.settings.graphSignIn !== 'popup') try {
-      const r = await app.ssoSilent({ scopes: SCOPES, loginHint: this.loginHint || undefined });
-      return { token: r.accessToken, account: r.account?.username ?? this.loginHint };
-    } catch {  }
-    if (!interactive) throw new Error(tr('Connexion Microsoft requise.'));
-    const r = await app.acquireTokenPopup({ scopes: SCOPES, loginHint: this.loginHint || undefined });
-    return { token: r.accessToken, account: r.account?.username ?? this.loginHint };
+    if (this.settings.graphSignIn !== 'popup') {
+      try {
+        const r = await app.ssoSilent({ scopes: SCOPES, loginHint: this.who.hint || undefined });
+        return { token: r.accessToken, account: r.account?.username ?? this.who.hint };
+      } catch (e) {
+        this.note('ssoSilent', e);
+      }
+    }
+    if (!interactive) throw new Error(this.explain(tr('Connexion Microsoft requise.')));
+    try {
+      const r = await app.acquireTokenPopup({ scopes: SCOPES, loginHint: this.who.hint || undefined });
+      return { token: r.accessToken, account: r.account?.username ?? this.who.hint };
+    } catch (e) {
+      this.note('acquireTokenPopup', e);
+      throw new Error(this.explain(tr('Connexion Microsoft impossible.')));
+    }
+  }
+
+  private note(step: string, e: unknown): void {
+    const text = `${step} : ${describeAuthError(e)}`;
+    this.trail.push(text);
+    console.warn(`[KSGA Outlook] ${text}`, e);
+  }
+
+  private explain(head: string): string {
+    return this.trail.length ? `${head}\n${this.trail.join('\n')}` : head;
   }
 
   private async call(token: string, path: string, init: RequestInit = {}): Promise<Response> {
@@ -64,12 +106,12 @@ export class GraphOutlook {
 
   private async fail(res: Response): Promise<Error> {
     let detail = '';
-    try { detail = (await res.json()).error?.message ?? ''; } catch {  }
+    try { detail = (await res.json()).error?.message ?? ''; } catch { }
     return new Error(detail || tr('Requête refusée ({0})', res.status));
   }
 
   async check(): Promise<GraphCheck> {
-    const out: GraphCheck = { configured: this.configured, signedIn: false, account: '', mailbox: false, error: '' };
+    const out: GraphCheck = { configured: this.configured, signedIn: false, account: '', mailbox: false, error: '', steps: [] };
     if (!out.configured) return out;
     try {
       const t = await this.token(true);
@@ -81,6 +123,7 @@ export class GraphOutlook {
     } catch (e) {
       out.error = (e as Error).message;
     }
+    out.steps = [...this.trail];
     return out;
   }
 

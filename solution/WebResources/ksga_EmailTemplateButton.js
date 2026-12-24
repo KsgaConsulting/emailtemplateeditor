@@ -76,21 +76,48 @@ Ksga.EmailTemplate.Selector = {
             return self.alert("invalid");
         }
 
-        var data = {
-            mode: "selector",
-            entity: o.entity,
-            id: id,
-            categories: o.categories || [],
-            templateId: o.templateId ? self.clean(o.templateId) : "",
-            params: o.params || {}
-        };
+        return self.isSimple().then(function (simple) {
 
-        return Xrm.Navigation.navigateTo(
-            { pageType: "webresource", webresourceName: self.webResource, data: JSON.stringify(data) },
-            { target: 2, position: 1, width: { value: 90, unit: "%" }, height: { value: 92, unit: "%" }, title: self.t("title") }
-        ).catch(function (error) {
+            var small = simple || o.action === "open" || o.action === "send";
+
+            var data = {
+                mode: "selector",
+                entity: o.entity,
+                id: id,
+                categories: o.categories || [],
+                templateId: o.templateId ? self.clean(o.templateId) : "",
+                params: o.params || {},
+                action: o.action === "open" || o.action === "send" ? o.action : "",
+                simple: small
+            };
+
+            var size = small
+                ? { width: { value: 560, unit: "px" }, height: { value: 440, unit: "px" } }
+                : { width: { value: 90, unit: "%" }, height: { value: 92, unit: "%" } };
+
+            return Xrm.Navigation.navigateTo(
+                { pageType: "webresource", webresourceName: self.webResource, data: JSON.stringify(data) },
+                { target: 2, position: 1, width: size.width, height: size.height, title: self.t("title") }
+            );
+
+        }).catch(function (error) {
             return self.alert("failed", [error && error.message ? error.message : error]);
         });
+
+    },
+
+    isSimple: function () {
+
+        return Xrm.WebApi.retrieveMultipleRecords(
+            "environmentvariabledefinition",
+            "?$select=defaultvalue&$filter=schemaname eq 'ksga_SelectorStyle'&$expand=environmentvariabledefinition_environmentvariablevalue($select=value)&$top=1"
+        ).then(function (r) {
+            var d = r.entities && r.entities[0];
+            if (!d) { return false; }
+            var v = d.environmentvariabledefinition_environmentvariablevalue;
+            var value = v && v.length && v[0].value ? v[0].value : d.defaultvalue;
+            return value === "simple";
+        }, function () { return false; });
 
     },
 
@@ -147,9 +174,30 @@ Ksga.EmailTemplate.Selector = {
 
     },
 
-    openFromForm: function (formContext, categories, templateId, paramsJson, ruleWebResource, ruleFunction) {
+    liveSettings: function (key) {
+
+        if (!/^[A-Za-z0-9_]+$/.test(key)) { return Promise.resolve(null); }
+
+        return Xrm.WebApi.retrieveMultipleRecords("appaction", "?$select=onclickeventjavascriptparameters&$filter=uniquename eq '" + key + "'&$top=1").then(function (r) {
+            var row = r.entities && r.entities[0];
+            if (!row) { return null; }
+            var strings = JSON.parse(row.onclickeventjavascriptparameters || "[]").filter(function (p) { return p.type === 21; }).map(function (p) { return String(p.value || ""); });
+            return strings.slice(0, 6);
+        }, function () { return null; });
+
+    },
+
+    openFromForm: function (formContext, categories, templateId, paramsJson, ruleWebResource, ruleFunction, action, key) {
 
         var self = Ksga.EmailTemplate.Selector;
+
+        if (key) {
+            return self.liveSettings(key).then(function (s) {
+                var v = s || [categories, templateId, paramsJson, ruleWebResource, ruleFunction, action];
+                return self.openFromForm(formContext, v[0], v[1], v[2], v[3], v[4], v[5]);
+            });
+        }
+
         var id = self.clean(formContext.data.entity.getId());
 
         if (id === "") {
@@ -182,7 +230,7 @@ Ksga.EmailTemplate.Selector = {
             }).then(function (allowed) {
 
                 if (allowed === true) {
-                    return self.openFromForm(formContext, categories, templateId, paramsJson);
+                    return self.openFromForm(formContext, categories, templateId, paramsJson, "", "", action);
                 }
 
                 return typeof allowed === "string" && allowed ? self.alert("custom", [allowed]) : self.alert("notAllowed");
@@ -199,7 +247,7 @@ Ksga.EmailTemplate.Selector = {
 
         return Promise.resolve(saved).then(function () {
 
-            return self.open({ entity: formContext.data.entity.getEntityName(), id: id, categories: list, templateId: templateId || "", params: params });
+            return self.open({ entity: formContext.data.entity.getEntityName(), id: id, categories: list, templateId: templateId || "", params: params, action: templateId ? action : "" });
 
         }, function (error) {
 

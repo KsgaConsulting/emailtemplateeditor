@@ -25,21 +25,39 @@ const MAX_DEPTH = 2;
         @if (step() === 'source') {
           <div class="db" style="overflow:auto">
             <div class="h5">{{ tr('Source des lignes') }}</div>
-            <label class="search"><input type="search" [placeholder]="tr('Rechercher une relation 1-N…')" [attr.aria-label]="tr('Rechercher une relation')" [value]="relQuery()" (input)="relQuery.set($any($event.target).value)" /></label>
+            <div class="seg" role="tablist" style="margin-left:0;align-self:flex-start;margin-bottom:8px">
+              <button role="tab" [class.on]="sourceMode() === 'record'" (click)="setSourceMode('record')">{{ tr('Enfants de l’enregistrement') }}</button>
+              <button role="tab" [class.on]="sourceMode() === 'parent'" (click)="setSourceMode('parent')">{{ tr('Enfants d’un parent') }}</button>
+            </div>
+            @if (sourceMode() === 'parent') {
+              <div style="display:flex;align-items:center;gap:10px;margin:0 0 8px">
+                <label class="hint" for="parentsel" style="white-space:nowrap">{{ tr('Parent') }}</label>
+                <select id="parentsel" class="sel" style="flex:1;min-width:0" [attr.aria-label]="tr('Parent')" (change)="pickParentByVia($any($event.target).value)">
+                  <option value="" [selected]="!parentPick()">{{ tr('Choisir le parent (champ de recherche de l’enregistrement)…') }}</option>
+                  @for (l of parentLookups(); track l.via + '|' + l.target) {
+                    <option [value]="l.via + '|' + l.target" [selected]="parentPick()?.via === l.via && parentPick()?.target === l.target">{{ l.label }} — {{ l.target }} · {{ l.via }}</option>
+                  }
+                </select>
+              </div>
+            }
             @if (loading()) { <p class="msg">{{ tr('Chargement des relations…') }}</p> }
             @if (error()) { <p class="msg err">{{ error() }}</p> }
+            @if (sourceMode() === 'record' || parentPick()) {
+            <label class="search"><input type="search" [placeholder]="tr('Rechercher une relation 1-N…')" [attr.aria-label]="tr('Rechercher une relation')" [value]="relQuery()" (input)="relQuery.set($any($event.target).value)" /></label>
             <div class="list" style="max-height:46vh;overflow:auto">
               @for (r of shownRelations(); track r.schemaName) {
                 <button class="prow" (click)="pickSource(r)"><span class="rel n">1-N</span><span class="grow"><span>{{ r.label }}</span><span class="t2">{{ r.entity }} · {{ r.lookup }}</span></span></button>
               }
             </div>
             @if (hiddenRelations() > 0) { <p class="more">{{ tr('+ {0} autres : tapez pour filtrer.', hiddenRelations()) }}</p> }
+            }
           </div>
           <div class="df"><button class="btn" (click)="closed.emit()">{{ tr('Annuler') }}</button></div>
         } @else {
           <div class="db" style="overflow:auto;gap:12px">
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
               <span class="rel n">1-N</span><strong>{{ entityLabel() }}</strong><span class="hint">{{ draft()['relation']?.entity }} · {{ draft()['relation']?.lookup }}</span>
+              @if (draft()['parent']) { <span class="hint">{{ tr('via le parent « {0} »', draft()['parent'].label || draft()['parent'].via) }}</span> }
               <span class="spacer"></span>
               <label class="hint" for="tlabel">{{ tr('Nom du tableau') }}</label>
               <input id="tlabel" class="inp" style="width:240px;height:32px;font-size:13px" [value]="draft()['label']" (input)="set('label', $any($event.target).value)" />
@@ -226,6 +244,11 @@ export class TableDialog {
   readonly draft = signal<Def>({});
   readonly relations = signal<RelItem[]>([]);
   readonly relQuery = signal('');
+  readonly sourceMode = signal<'record' | 'parent'>('record');
+  readonly parentLookups = signal<LookupMeta[]>([]);
+  readonly parentPick = signal<LookupMeta | null>(null);
+  private recordRelations: RelItem[] = [];
+  private labels: Record<string, string> = {};
   readonly loading = signal(false);
   readonly error = signal('');
   readonly filterOn = signal(false);
@@ -326,7 +349,9 @@ export class TableDialog {
     try {
       const entity = this.store.record()?.entityName ?? '';
       const [rels, labels] = await Promise.all([this.repo.relations(entity), this.repo.entityLabels().catch(() => ({}) as Record<string, string>)]);
-      this.relations.set(rels.map((r) => ({ ...r, label: labels[r.entity] || r.entity })).sort((a, b) => a.label.localeCompare(b.label, 'fr')));
+      this.labels = labels;
+      this.recordRelations = rels.map((r) => ({ ...r, label: labels[r.entity] || r.entity })).sort((a, b) => a.label.localeCompare(b.label, 'fr'));
+      this.relations.set(this.recordRelations);
     } catch (e) {
       this.error.set((e as Error).message);
     } finally {
@@ -363,11 +388,60 @@ export class TableDialog {
     this.entityLabel.set(labels[entity] || entity);
   }
 
+  async setSourceMode(mode: 'record' | 'parent'): Promise<void> {
+    this.sourceMode.set(mode);
+    this.error.set('');
+    this.relQuery.set('');
+    if (mode === 'record') {
+      this.relations.set(this.recordRelations);
+      return;
+    }
+    this.relations.set([]);
+    this.parentPick.set(null);
+    if (this.parentLookups().length) return;
+    this.loading.set(true);
+    try {
+      const list = await this.repo.lookups(this.store.record()?.entityName ?? '');
+      this.parentLookups.set(list.filter((l) => !l.logical).sort((a, b) => a.label.localeCompare(b.label, 'fr')));
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  pickParentByVia(key: string): void {
+    const l = this.parentLookups().find((x) => `${x.via}|${x.target}` === key);
+    if (l) void this.pickParent(l);
+    else {
+      this.parentPick.set(null);
+      this.relations.set([]);
+    }
+  }
+
+  async pickParent(l: LookupMeta): Promise<void> {
+    this.parentPick.set(l);
+    this.relQuery.set('');
+    this.relations.set([]);
+    this.error.set('');
+    this.loading.set(true);
+    try {
+      const rels = await this.repo.relations(l.target);
+      this.relations.set(rels.map((r) => ({ ...r, label: this.labels[r.entity] || r.entity })).sort((a, b) => a.label.localeCompare(b.label, 'fr')));
+    } catch (e) {
+      this.error.set((e as Error).message);
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
   pickSource(r: RelItem): void {
     const def = this.store.def() ?? {};
+    const parent = this.sourceMode() === 'parent' ? this.parentPick() : null;
     this.draft.set({
       id: uniqueTableId(def, r.entity),
       label: r.label,
+      ...(parent ? { parent: { via: parent.via, target: parent.target, label: parent.label } } : {}),
       relation: { entity: r.entity, lookup: r.lookup, relationshipName: r.schemaName },
       fields: [],
       columns: [],

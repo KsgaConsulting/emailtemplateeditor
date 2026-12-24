@@ -145,7 +145,6 @@ import { tr } from './i18n';
       <button class="tb" [attr.aria-label]="tr('Rétablir')" [title]="tr('Rétablir')" (mousedown)="$event.preventDefault()" (click)="run('redo')"><ks-i name="redo" /></button>
     </div>
 
-    
     <div class="fmt-sep"></div>
     <span class="cap">{{ tr('Tableau') }}</span>
     <div class="fmt-row">

@@ -9,6 +9,8 @@ Ksga.EmailTemplate.Form = {
     fields: {
         name: "ksga_name",
         categories: "ksga_categories",
+        tags: "ksga_tags",
+        order: "ksga_order",
         description: "ksga_description",
         mode: "ksga_mode",
         entityName: "ksga_entityname",
@@ -34,7 +36,7 @@ Ksga.EmailTemplate.Form = {
         Ksga.EmailTemplate.Form.labelTabs(self.formContext);
 
         self.lockControls();
-        self.hideCategoriesField();
+        self.hideTagsField();
         self.initCategories();
         self.initEntityPicker();
         self.refreshPreview();
@@ -57,7 +59,7 @@ Ksga.EmailTemplate.Form = {
 
     editableFields: function () {
 
-        var editable = [this.fields.name, this.fields.categories, this.fields.description, this.fields.mode];
+        var editable = [this.fields.name, this.fields.categories, this.fields.tags, this.fields.order, this.fields.description, this.fields.mode];
 
         if (this.isCreate) {
             editable.push(this.fields.entityName);
@@ -88,9 +90,9 @@ Ksga.EmailTemplate.Form = {
 
     },
 
-    hideCategoriesField: function () {
+    hideTagsField: function () {
 
-        var control = this.formContext.getControl(this.fields.categories);
+        var control = this.formContext.getControl(this.fields.tags);
 
         if (control) {
             control.setVisible(false);
@@ -187,9 +189,9 @@ Ksga.EmailTemplate.Form = {
         var self = this;
 
         return this.waitForWindow(this.formContext, this.controls.categoriesEditor, this.categoriesReady).then(function (win) {
-            win.Ksga.EmailTemplate.CategoryEditor.init(self.formContext, self.fields.categories);
+            win.Ksga.EmailTemplate.CategoryEditor.init(self.formContext, self.fields.tags);
         }).catch(function () {
-            var control = self.formContext.getControl(self.fields.categories);
+            var control = self.formContext.getControl(self.fields.tags);
             if (control) {
                 control.setVisible(true);
             }

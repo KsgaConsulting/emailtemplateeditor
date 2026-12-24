@@ -43,7 +43,7 @@ import { tr } from './i18n';
               <img [src]="iconUrl(b.icon)" alt="" />
               <span><b>{{ b.label }}</b><br><span class="sub">{{ tableLabel(b.table) }}</span></span>
               <span>{{ b.appName }}</span>
-              <span>@for (c of b.categories; track c) { <span class="tag">{{ c }}</span> } @empty { <span class="sub">{{ tr('Toutes les catégories') }}</span> }@if (b.ruleFunction) { <br><span class="sub">{{ tr('Règle') }} : {{ b.ruleFunction }}</span> }</span>
+              <span>@for (c of b.categories; track c) { <span class="tag">{{ c }}</span> } @empty { <span class="sub">{{ tr('Tous les tags') }}</span> }@if (b.templateId) { <br><span class="sub">{{ b.action === 'send' ? tr('Template imposé : envoi direct') : b.action === 'open' ? tr('Template imposé : e-mail créé et ouvert') : tr('Template imposé : sélecteur') }}</span> }@if (b.ruleFunction) { <br><span class="sub">{{ tr('Règle') }} : {{ b.ruleFunction }}</span> }</span>
               <span class="acts">
                 <button class="btn small" [disabled]="busy()" (click)="open(b)">{{ tr('Modifier') }}</button>
                 <button class="btn small danger" [disabled]="busy()" (click)="remove(b)">{{ tr('Retirer') }}</button>

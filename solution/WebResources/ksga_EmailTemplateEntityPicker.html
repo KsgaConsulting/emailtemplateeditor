@@ -46,11 +46,6 @@
         var Ksga = Ksga || {};
         Ksga.EmailTemplate = Ksga.EmailTemplate || {};
 
-        /*
-         * Aide au choix de la table (colonne ksga_entityname) à la création d'un template :
-         * liste de recherche des tables de l'environnement (nom affiché + nom logique), avec raccourcis vers les tables courantes.
-         * Le formulaire appelle init(formContext, "ksga_entityname") puis lit la valeur dans la colonne.
-         */
         Ksga.EmailTemplate.EntityPicker = (function () {
 
             var M = Ksga.EmailTemplate.Messages;
@@ -68,7 +63,6 @@
                 }
             }
 
-            /* La liste des tables est longue à lire : on la garde pour la session du navigateur. */
             var CACHE_KEY = "ksga.entities.v2";
 
             function readCache() {
@@ -83,7 +77,7 @@
             function writeCache(list) {
                 try {
                     window.sessionStorage.setItem(CACHE_KEY, JSON.stringify(list));
-                } catch (e) { /* stockage indisponible : on relira la liste la prochaine fois */ }
+                } catch (e) { }
             }
 
             function load() {
@@ -104,7 +98,6 @@
                             return { name: label || e.LogicalName, code: e.LogicalName, custom: !!e.IsCustomEntity };
                         });
                         state.entities.sort(function (a, b) {
-                            // les tables « (Deprecated) » (obsolètes) passent après les autres
                             var da = /^[(\[]deprecated[)\]]/i.test(a.name);
                             var db = /^[(\[]deprecated[)\]]/i.test(b.name);
                             return da !== db ? (da ? 1 : -1) : a.name.localeCompare(b.name);
@@ -140,7 +133,6 @@
                     return;
                 }
 
-                // raccourcis : tables courantes présentes dans l'environnement
                 var chips = $("chips");
                 chips.innerHTML = "";
                 common.forEach(function (code) {
@@ -155,7 +147,6 @@
                     chips.appendChild(b);
                 });
 
-                // liste filtrée
                 var q = state.filter.trim().toLowerCase();
                 var hits = state.entities.filter(function (e) { return !q || e.name.toLowerCase().indexOf(q) >= 0 || e.code.indexOf(q) >= 0; });
                 var list = $("list");
@@ -215,11 +206,10 @@
                     $("search").focus();
                 });
                 state.ready = true;
-                // sur le formulaire d'un paramètre de type recherche, la page se branche seule (Xrm.Page du parent) sur la colonne ksga_lookuptable
                 try {
                     var xp = window.parent.Xrm && window.parent.Xrm.Page;
                     if (xp && xp.getAttribute && xp.getAttribute("ksga_lookuptable")) { api.init(xp, "ksga_lookuptable", { hint: M.t("lookup.entityHint") }); }
-                } catch (e) { /* le formulaire appellera init */ }
+                } catch (e) { }
             });
 
             var api = {
@@ -230,7 +220,6 @@
                     if (options && options.hint) { $("hint").textContent = options.hint; }
                     var attribute = formContext.getAttribute(field);
                     state.current = attribute && attribute.getValue() ? String(attribute.getValue()) : "";
-                    // la table déjà choisie s'affiche tout de suite (son nom complet suit quand la liste est lue)
                     if (state.current) { render(); }
                     return load().then(render, function (e) { showError(e); });
                 }

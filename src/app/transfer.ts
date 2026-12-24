@@ -48,7 +48,9 @@ export interface ExportTemplate {
   description: string;
   mode: number;
   entityName: string;
-  categories: string[];
+  tags: string[];
+  category: string;
+  order: number | null;
   state: number;
   document: string | null;
   parameters: ExportParam[];
@@ -68,7 +70,7 @@ export interface TemplateRow {
   id: string;
   name: string;
   entityName: string;
-  categories: string[];
+  tags: string[];
   state: number;
   params: number;
 }
@@ -78,7 +80,7 @@ type Row = any;
 
 const cleanGuid = (v: unknown): string => String(v ?? '').replace(/[{}]/g, '').toLowerCase();
 
-export const TEMPLATE_COLUMNS = 'ksga_name,ksga_description,ksga_mode,ksga_entityname,ksga_categories,ksga_jsontemplate,statecode';
+export const TEMPLATE_COLUMNS = 'ksga_name,ksga_description,ksga_mode,ksga_entityname,ksga_tags,ksga_categories,ksga_order,ksga_jsontemplate,statecode';
 export const PARAM_COLUMNS = 'ksga_name,ksga_key,ksga_type,ksga_required,ksga_choices,ksga_lookuptable,ksga_lookupviewid,ksga_maxrecords,ksga_lines,ksga_min,ksga_max,ksga_withtime,ksga_datepolicy,ksga_hint,ksga_sortorder,statecode';
 
 export function templateFromRow(r: Row, parameters: ExportParam[] = []): ExportTemplate {
@@ -88,7 +90,9 @@ export function templateFromRow(r: Row, parameters: ExportParam[] = []): ExportT
     description: String(r.ksga_description ?? ''),
     mode: Number(r.ksga_mode ?? 543210001),
     entityName: String(r.ksga_entityname ?? ''),
-    categories: String(r.ksga_categories ?? '').split('|').map((c) => c.trim()).filter(Boolean),
+    tags: String(r.ksga_tags ?? '').split('|').map((c) => c.trim()).filter(Boolean),
+    category: String(r.ksga_categories ?? ''),
+    order: r.ksga_order === null || r.ksga_order === undefined ? null : Number(r.ksga_order),
     state: Number(r.statecode ?? 0) === 1 ? 1 : 0,
     document: r.ksga_jsontemplate ?? null,
     parameters,
@@ -129,7 +133,9 @@ export function templateColumns(t: ExportTemplate): Row {
     ksga_description: t.description || null,
     ksga_mode: t.mode,
     ksga_entityname: t.entityName,
-    ksga_categories: t.categories.join('|') || null,
+    ksga_tags: t.tags.join('|') || null,
+    ksga_categories: t.category || null,
+    ksga_order: t.order,
     ksga_jsontemplate: t.document,
   };
 }
@@ -220,15 +226,20 @@ export function parseFile(text: string): Parsed {
   (raw['templates'] as unknown[]).forEach((t, i) => {
     const path = `templates[${i}]`;
     if (!isObj(t)) { out.push(issue('error', path, 'Un template doit être un objet.')); return; }
+    if (t['tags'] === undefined && Array.isArray(t['categories'])) { t['tags'] = t['categories']; t['category'] = ''; }
+    if (t['category'] === undefined) t['category'] = '';
+    if (t['order'] === undefined) t['order'] = null;
     if (!GUID.test(String(t['id'] ?? ''))) out.push(issue('error', `${path}.id`, 'Identifiant (GUID) invalide.'));
     else if (ids.has(cleanGuid(t['id']))) out.push(issue('error', `${path}.id`, 'Identifiant en double dans le fichier : {0}', String(t['id'])));
     else ids.add(cleanGuid(t['id']));
     if (!String(t['name'] ?? '').trim()) out.push(issue('error', `${path}.name`, 'Le nom du template est obligatoire.'));
     if (!TABLE_NAME.test(String(t['entityName'] ?? ''))) out.push(issue('error', `${path}.entityName`, 'Nom de table invalide : {0}', String(t['entityName'] ?? '')));
     if (!MODES.includes(Number(t['mode']))) out.push(issue('error', `${path}.mode`, 'Mode inconnu : {0}', String(t['mode'])));
-    if (!Array.isArray(t['categories']) || (t['categories'] as unknown[]).some((c) => typeof c !== 'string' || c.includes('|'))) {
-      out.push(issue('error', `${path}.categories`, 'Les catégories doivent être une liste de textes sans « | ».'));
+    if (!Array.isArray(t['tags']) || (t['tags'] as unknown[]).some((c) => typeof c !== 'string' || c.includes('|'))) {
+      out.push(issue('error', `${path}.tags`, 'Les tags doivent être une liste de textes sans « | ».'));
     }
+    if (typeof t['category'] !== 'string') out.push(issue('error', `${path}.category`, 'La catégorie doit être un texte.'));
+    if (t['order'] !== null && !Number.isInteger(t['order'])) out.push(issue('error', `${path}.order`, 'L’ordre doit être un entier ou null.'));
     if (t['state'] !== 0 && t['state'] !== 1) out.push(issue('error', `${path}.state`, 'state doit valoir 0 (actif) ou 1 (inactif).'));
     if (t['document'] !== null && typeof t['document'] !== 'string') out.push(issue('error', `${path}.document`, 'document doit être un texte ou null.'));
     else if (typeof t['document'] === 'string') checkDocument(t['document'], `${path}.document`, out);
@@ -285,7 +296,9 @@ export function diffTemplate(old: ExportTemplate, t: ExportTemplate): { labels: 
   if (!sameText(old.name, t.name)) { labels.push('nom'); columns['ksga_name'] = all['ksga_name']; }
   if (!sameText(old.description, t.description)) { labels.push('description'); columns['ksga_description'] = all['ksga_description']; }
   if (old.mode !== t.mode) { labels.push('mode'); columns['ksga_mode'] = t.mode; }
-  if (old.categories.join('|') !== t.categories.join('|')) { labels.push('catégories'); columns['ksga_categories'] = all['ksga_categories']; }
+  if (old.tags.join('|') !== t.tags.join('|')) { labels.push('tags'); columns['ksga_tags'] = all['ksga_tags']; }
+  if (!sameText(old.category, t.category)) { labels.push('catégorie'); columns['ksga_categories'] = all['ksga_categories']; }
+  if ((old.order ?? null) !== (t.order ?? null)) { labels.push('ordre'); columns['ksga_order'] = all['ksga_order']; }
   if (!sameText(old.document, t.document)) { labels.push('document'); columns['ksga_jsontemplate'] = t.document; }
   return { labels, columns, stateChange: old.state !== t.state };
 }

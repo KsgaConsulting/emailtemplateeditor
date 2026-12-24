@@ -24,11 +24,6 @@
         var Ksga = Ksga || {};
         Ksga.EmailTemplate = Ksga.EmailTemplate || {};
 
-        /*
-         * Choix de la vue d'une table (colonne ksga_lookupviewid) pour un paramètre de type « recherche » :
-         * seuls les enregistrements de cette vue sont proposés à l'utilisateur. Vide = tous les enregistrements.
-         * Le formulaire appelle init(formContext, champVue, champTable) puis reload() quand la table change.
-         */
         Ksga.EmailTemplate.ViewPicker = (function () {
 
             var M = Ksga.EmailTemplate.Messages;
@@ -120,11 +115,10 @@
                     }
                 });
                 state.ready = true;
-                // la page se branche seule sur le formulaire (Xrm.Page du parent) : elle ne dépend pas du moment où le formulaire interroge la ressource web
                 try {
                     var xp = window.parent.Xrm && window.parent.Xrm.Page;
                     if (xp && xp.getAttribute && xp.getAttribute("ksga_lookupviewid")) { api.init(xp, "ksga_lookupviewid", "ksga_lookuptable"); }
-                } catch (e) { /* le formulaire appellera init */ }
+                } catch (e) { }
             });
 
             var api = {
@@ -140,7 +134,6 @@
                     }
                     return load();
                 },
-                /* La table a changé : l'ancienne vue n'existe pas sur la nouvelle table. */
                 reload: function () {
                     var attribute = state.formContext && state.formContext.getAttribute(state.field);
                     if (attribute && attribute.getValue()) {

@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="Send">
+  <description default="True to send the email, false (default) to only create the draft. The setting ksga_AllowSend does not apply to this API: the caller decides.">
+    <label description="True to send the email, false (default) to only create the draft. The setting ksga_AllowSend does not apply to this API: the caller decides." languagecode="1033" />
+  </description>
+  <displayname default="Send">
+    <label description="Send" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>Send</name>
+  <type>0</type>
+</customapirequestparameter>

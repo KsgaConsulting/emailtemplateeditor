@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="EntityId">
+  <description default="Id of the record the email is about.">
+    <label description="Id of the record the email is about." languagecode="1033" />
+  </description>
+  <displayname default="Entity id">
+    <label description="Entity id" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>EntityId</name>
+  <type>12</type>
+</customapirequestparameter>

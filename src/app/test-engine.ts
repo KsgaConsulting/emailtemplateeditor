@@ -58,7 +58,27 @@ function digits(decimals: number | undefined, fallback?: number) {
   return d === undefined ? {} : { minimumFractionDigits: d, maximumFractionDigits: d };
 }
 
+export function formatNumberPattern(n: number, pattern: string, culture: string): string {
+  const m = /[#0][#0,.]*/.exec(pattern);
+  if (!m) return String(n);
+  const mask = m[0];
+  const prefix = pattern.slice(0, m.index);
+  const suffix = pattern.slice(m.index + mask.length);
+  const dot = mask.lastIndexOf('.');
+  const intPart = dot >= 0 ? mask.slice(0, dot) : mask;
+  const frac = dot >= 0 ? mask.slice(dot + 1).replace(/,/g, '') : '';
+  const minFrac = Math.min(20, (frac.match(/0/g) ?? []).length);
+  const maxFrac = Math.min(20, Math.max(minFrac, frac.length));
+  const minInt = Math.min(21, Math.max(1, (intPart.match(/0/g) ?? []).length));
+  try {
+    return prefix + new Intl.NumberFormat(culture, { useGrouping: intPart.includes(','), minimumIntegerDigits: minInt, minimumFractionDigits: minFrac, maximumFractionDigits: maxFrac }).format(n) + suffix;
+  } catch {
+    return String(n);
+  }
+}
+
 function formatNumber(n: number, f: Def, fmt: Fmt, money: boolean): string {
+  if (typeof f.pattern === 'string' && f.pattern) return formatNumberPattern(n, f.pattern, fmt.culture);
   try {
     if (money && f.currency && /^[A-Za-z]{3}$/.test(f.currency)) {
       return new Intl.NumberFormat(fmt.culture, { style: 'currency', currency: String(f.currency).toUpperCase(), ...digits(f.decimals) }).format(n);

@@ -126,10 +126,11 @@
       <RootComponent type="61" schemaName="ksga_EmailTemplateMessages.js" behavior="0" />
       <RootComponent type="61" schemaName="ksga_EmailTemplatePreview.html" behavior="0" />
       <RootComponent type="61" schemaName="ksga_EmailTemplatePreview.js" behavior="0" />
-      <RootComponent type="61" schemaName="ksga_EmailTemplateSelector.js" behavior="0" />
+      <RootComponent type="61" schemaName="ksga_EmailTemplateButton.js" behavior="0" />
       <RootComponent type="61" schemaName="ksga_EmailTemplateViewPicker.html" behavior="0" />
       <RootComponent type="62" schemaName="ksga_EditeurKSGA" behavior="0" />
       <RootComponent type="80" schemaName="ksga_EditeurKSGA" behavior="0" />
+      <RootComponent type="91" id="{33ed9915-13fc-f111-a2cf-000d3ae7659b}" schemaName="Ksga.EmailTemplate.Plugins, Version=1.0.0.0, Culture=neutral, PublicKeyToken=2de5d86a67d3f2a3" behavior="0" />
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>

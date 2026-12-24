@@ -952,6 +952,144 @@ T.push(make({
     h.sign(),
 }));
 
+T.push(make({
+  name: 'Contact – Compte rendu de rendez-vous (paramètres)',
+  entity: 'contact', categories: 'Client|Suivi', mode: 'check', links: [LINKS.compteDuContact, LINKS.proprietaire],
+  description: 'Compte rendu : date du rendez-vous, résumé, société concernée (recherche d’un compte), budget évoqué et prochaine relance.',
+  params: [
+    { key: 'meeting_date', label: 'Date du rendez-vous', type: 'date', required: true, datePolicy: 'untilToday', hint: 'Aujourd’hui ou avant' },
+    { key: 'summary', label: 'Résumé des échanges', type: 'text', required: true, lines: 6, hint: 'Points abordés pendant le rendez-vous' },
+    { key: 'company', label: 'Société concernée', type: 'lookup', required: false, lookupTable: 'account', maxRecords: 50, hint: 'Compte du CRM dont on parle' },
+    { key: 'budget', label: 'Budget évoqué', type: 'money', required: false, min: 0, max: 1000000, hint: 'De 0 à 1 000 000' },
+    { key: 'next_date', label: 'Prochaine relance', type: 'date', required: false, datePolicy: 'afterToday' },
+    { key: 'next_step', label: 'Prochaine étape', type: 'text', required: false },
+  ],
+  subject: ['Compte rendu de notre rendez-vous du ', '@param.meeting_date'], to: ['record.emailaddress1'], cc: ['proprietaire.internalemailaddress'],
+  build: (h) =>
+    h.bg(
+      h.hero('Compte rendu', `Rendez-vous du ${h.t('param.meeting_date', { fmt: 'date' })}`, NAVY) +
+      h.title(`Bonjour ${h.t('record.firstname', { ifEmpty: '' })},`) +
+      `<p>Merci pour le temps que vous m’avez accordé. Voici l’essentiel de ce que nous avons abordé :</p>` +
+      quote(h.t('param.summary')) +
+      h.cond([{ ref: 'param.company', op: 'notNull' }], h.note(`<strong>Société concernée :</strong> ${h.t('param.company')} (${h.t('param.company.address1_city', { ifEmpty: 'ville non renseignée' })}, ${h.t('param.company.telephone1', { ifEmpty: 'téléphone non renseigné' })}).`, 'info'), {}) +
+      h.cond([{ ref: 'param.budget', op: 'notNull' }], h.kpis([{ label: 'Budget évoqué', html: h.t('param.budget', { fmt: 'money' }), color: GREEN }]), {}) +
+      h.sub('Suite à donner') +
+      h.stable({
+        head: ['Action', 'Responsable', 'Échéance'],
+        rows: [
+          [h.t('param.next_step', { ifEmpty: 'Point d’étape' }), h.t('user.fullname'), h.t('param.next_date', { fmt: 'date', ifEmpty: 'À convenir' })],
+          ['Envoi de ce compte rendu', h.t('user.fullname'), h.t('param.meeting_date', { fmt: 'date' })],
+        ],
+        widths: ['50%', '28%', '22%'], accent: NAVY,
+      }) +
+      h.cond([{ ref: 'param.next_date', op: 'notNull' }], h.btn(['Je confirme la prochaine échéance'], mailto('Confirmation - prochaine relance'), { bg: GREEN, align: 'center' }), { otherwise: h.btn(['Proposer une date'], mailto('Proposition de date'), { bg: BLUE, align: 'center' }) }) +
+      h.sign(),
+      '#f4f6fb',
+    ),
+}));
+
+T.push(make({
+  name: 'Contact – Présentation d’un collègue (paramètres)',
+  entity: 'contact', categories: 'Client|Prospection', mode: 'check', links: [LINKS.compteDuContact, LINKS.proprietaire],
+  description: 'Présente un collègue du CRM au contact : motif de la mise en relation, date proposée pour un premier échange et mode de contact.',
+  params: [
+    { key: 'colleague', label: 'Collègue à présenter', type: 'lookup', required: true, lookupTable: 'contact', maxRecords: 50, hint: 'Contact du CRM mis en relation' },
+    { key: 'reason', label: 'Motif de la mise en relation', type: 'text', required: true, lines: 3 },
+    { key: 'first_call', label: 'Premier échange proposé', type: 'date', required: false, withTime: true, datePolicy: 'afterToday' },
+    { key: 'channel', label: 'Mode de contact', type: 'choice', required: true, choices: [{ value: 'phone', label: 'Téléphone' }, { value: 'visio', label: 'Visioconférence' }, { value: 'mail', label: 'E-mail' }] },
+  ],
+  subject: ['Je vous présente ', '@param.colleague'], to: ['record.emailaddress1'], cc: ['param.colleague.emailaddress1', 'proprietaire.internalemailaddress'],
+  build: (h) =>
+    h.bg(
+      h.hero('Mise en relation', h.t('param.colleague'), PURPLE) +
+      h.title(`Bonjour ${h.t('record.firstname', { ifEmpty: '' })},`) +
+      `<p>Je souhaite vous mettre en relation avec <strong>${h.t('param.colleague')}</strong>.</p>` +
+      quote(h.t('param.reason')) +
+      h.sub('Ses coordonnées') +
+      h.stable({
+        head: ['Information', 'Détail'],
+        rows: [
+          ['Fonction', h.t('param.colleague.jobtitle', { ifEmpty: 'Non renseignée' })],
+          ['E-mail', h.t('param.colleague.emailaddress1', { ifEmpty: 'Non renseigné' })],
+          ['Téléphone', h.t('param.colleague.telephone1', { ifEmpty: 'Non renseigné' })],
+        ],
+        widths: ['32%', '68%'], accent: PURPLE,
+      }) +
+      h.cond([{ ref: 'param.channel', op: 'eq', value: 'visio' }], h.note('L’échange se fera en visioconférence : le lien vous sera envoyé avant la date convenue.', 'info'), { otherwise: h.cond([{ ref: 'param.channel', op: 'eq', value: 'phone' }], h.note('Il vous appellera directement sur votre numéro.', 'info'), { otherwise: h.note('Vous pouvez lui répondre directement par e-mail.', 'info') }) }) +
+      h.cond([{ ref: 'param.first_call', op: 'notNull' }], `<p>Proposition de premier échange : <strong>${h.t('param.first_call', { fmt: 'datetime' })}</strong>.</p>`, {}) +
+      h.sign(),
+      '#f3eefc',
+    ),
+}));
+
+T.push(make({
+  name: 'Contact – Relance pour un document (paramètres)',
+  entity: 'contact', categories: 'Client|Relance', mode: 'check', links: [LINKS.compteDuContact, LINKS.proprietaire],
+  description: 'Relance d’un document à signer ou à renvoyer : ton choisi, date limite, lien du document et téléphone de rappel.',
+  params: [
+    { key: 'doc_name', label: 'Nom du document', type: 'text', required: true },
+    { key: 'deadline', label: 'À retourner avant le', type: 'date', required: true, datePolicy: 'afterToday' },
+    { key: 'tone', label: 'Ton du message', type: 'choice', required: true, choices: [{ value: 'cordial', label: 'Cordial' }, { value: 'ferme', label: 'Ferme' }] },
+    { key: 'link', label: 'Lien du document', type: 'url', required: false, hint: 'Adresse https du document' },
+    { key: 'phone', label: 'Téléphone de rappel', type: 'phone', required: false },
+  ],
+  subject: ['Document à retourner : ', '@param.doc_name'], to: ['record.emailaddress1'], cc: ['proprietaire.internalemailaddress'],
+  build: (h) =>
+    h.bg(
+      h.hero('Relance', h.t('param.doc_name'), ORANGE) +
+      h.title(`Bonjour ${h.t('record.firstname', { ifEmpty: '' })},`) +
+      h.cond(
+        [{ ref: 'param.tone', op: 'eq', value: 'ferme' }],
+        h.note(`<strong>Sans retour avant le ${h.t('param.deadline', { fmt: 'date' })}</strong>, nous ne pourrons pas poursuivre le traitement de votre dossier.`, 'danger'),
+        { otherwise: `<p>Petit rappel amical : pourriez-vous nous retourner « ${h.t('param.doc_name')} » avant le ${h.t('param.deadline', { fmt: 'date' })} ?</p>` },
+      ) +
+      h.cond([{ ref: 'param.link', op: 'notNull' }], h.btn(['Consulter le document'], ['@param.link'], { bg: BLUE, align: 'center' }), {}) +
+      h.cond([{ ref: 'param.phone', op: 'notNull' }], `<p>Pour toute question, appelez-moi au <strong>${h.t('param.phone')}</strong>.</p>`, {}) +
+      h.sign(),
+      '#fff7ec',
+    ),
+}));
+
+
+const META = {
+  'Contact – Bienvenue et présentation': { category: 'Premier contact', order: 10 },
+  'Contact – Proposition de rendez-vous': { category: 'Premier contact', order: 20 },
+  'Contact – Suite à notre échange téléphonique': { category: 'Suivi client', order: 10 },
+  'Contact – Remerciements après rendez-vous': { category: 'Suivi client', order: 20 },
+  'Contact – Suivi de vos demandes de support': { category: 'Suivi client', order: 30 },
+  'Contact – Invitation à notre prochain webinaire': { category: 'Marketing', order: 10 },
+  'Contact – Invitation à un événement (paramètres)': { category: 'Marketing', order: 20 },
+  'Contact – Rappel interne : relancer ce contact': { category: '', order: 10 },
+  'Contact – Compte rendu de rendez-vous (paramètres)': { category: 'Suivi client', order: 40 },
+  'Contact – Relance pour un document (paramètres)': { category: 'Suivi client', order: 50 },
+  'Contact – Présentation d’un collègue (paramètres)': { category: 'Premier contact', order: 30 },
+  'Compte – Bienvenue chez nos clients': { category: 'Premier contact', order: 10 },
+  'Compte – Revue trimestrielle des opportunités': { category: 'Suivi client', order: 10 },
+  'Compte – Compte rendu de réunion (paramètres)': { category: 'Suivi client', order: 20 },
+  'Compte – Enquête de satisfaction': { category: 'Suivi client', order: 30 },
+  'Compte – Renouvellement de contrat': { category: 'Suivi client', order: 40 },
+  'Compte – Récapitulatif interne des contacts': { category: '', order: 10 },
+  'Compte – Nouveau compte attribué (interne)': { category: '', order: 20 },
+  'Compte – Alerte support (interne)': { category: '', order: 30 },
+  'Opportunité – Confirmation de démonstration': { category: 'Avant-vente', order: 10 },
+  'Opportunité – Proposition commerciale détaillée': { category: 'Offres', order: 10 },
+  'Opportunité – Proposition personnalisée (paramètres)': { category: 'Offres', order: 20 },
+  'Opportunité – Confirmation de notre offre': { category: 'Offres', order: 30 },
+  'Opportunité – Relance de devis': { category: 'Relances', order: 10 },
+  'Opportunité – Relance personnalisée (paramètres)': { category: 'Relances', order: 20 },
+  'Opportunité – Merci : affaire gagnée': { category: 'Clôture', order: 10 },
+  'Opportunité – Clôture : affaire perdue': { category: 'Clôture', order: 20 },
+  'Opportunité – Alerte interne : affaire à risque': { category: '', order: 10 },
+  'Opportunité – Nouvelle opportunité assignée (interne)': { category: '', order: 20 },
+};
+for (const t of T) {
+  const m = META[t.name];
+  t.tags = String(t.categories).split('|').filter(Boolean);
+  t.category = m?.category ?? '';
+  t.order = m?.order ?? null;
+}
+writeFileSync(new URL('./contact-templates.json', import.meta.url), JSON.stringify(T.filter((t) => t.entity === 'contact'), null, 1));
+
 writeFileSync(new URL('./param-templates.json', import.meta.url), JSON.stringify(T.filter((t) => t.params.length), null, 1));
 writeFileSync(new URL('./templates.json', import.meta.url), JSON.stringify(T, null, 1));
 console.log(`${T.length} modèles écrits dans seed/templates.json`);

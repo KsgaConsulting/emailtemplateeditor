@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="TemplateId">
+  <description default="Id of the email template (ksga_emailtemplate). It must be active and made for the table.">
+    <label description="Id of the email template (ksga_emailtemplate). It must be active and made for the table." languagecode="1033" />
+  </description>
+  <displayname default="Template id">
+    <label description="Template id" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>0</isoptional>
+  <name>TemplateId</name>
+  <type>12</type>
+</customapirequestparameter>

@@ -1,12 +1,18 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { GraphCheck, GraphOutlook, graphRedirectUri } from './graph';
-import { AppSettings, DEFAULT_SETTINGS, Delivery, SignIn } from './model';
+import { AppSettings, DEFAULT_SETTINGS, Delivery, SelectorStyle, SignIn } from './model';
 import { ButtonsEditor } from './buttons-editor';
 import { Repository } from './repository';
 import { LANGS, lang, setLang, tr } from './i18n';
 
+const SELECTORS: { value: SelectorStyle; title: string; text: string }[] = [
+  { value: 'advanced', title: 'Sélecteur avancé', text: 'Liste des templates par catégorie avec leur description, puis une étape de vérification (paramètres, destinataires, aperçu) avant la création.' },
+  { value: 'simple', title: 'Sélecteur simple', text: 'Une petite fenêtre : un menu groupé par catégorie, puis les paramètres à saisir et le destinataire. Pas d’aperçu du message.' },
+];
+
 const DELIVERIES: { value: Delivery; title: string; text: string }[] = [
   { value: 'crm', title: 'E-mail du CRM', text: 'Crée une activité e-mail (table e-mail) liée à l’enregistrement, en brouillon : elle apparaît dans la chronologie et s’envoie depuis le CRM.' },
+  { value: 'link', title: 'Lien Outlook', text: 'Ouvre un nouveau message Outlook sur le web (compte professionnel), déjà rempli avec le destinataire, l’objet et le texte. Aucune connexion ni application Microsoft Entra à configurer ; le corps est en texte brut.' },
   { value: 'graph', title: 'Brouillon Outlook', text: 'Crée le brouillon directement dans la boîte Outlook de l’utilisateur (Microsoft Graph) et l’ouvre dans Outlook. Demande l’inscription d’une application Microsoft Entra.' },
   { value: 'both', title: 'Les deux, au choix de l’utilisateur', text: 'Le sélecteur propose les deux boutons : « Créer l’e-mail » (CRM) et « Ouvrir dans Outlook ».' },
 ];
@@ -81,6 +87,19 @@ const DELIVERIES: { value: Delivery; title: string; text: string }[] = [
       } @else {
         <div class="page">
           <section class="card">
+            <h2>{{ tr('Type de sélecteur') }}</h2>
+            <p class="muted">{{ tr('Présentation de la fenêtre qui propose les templates à l’utilisateur.') }}</p>
+            <div class="opts" role="radiogroup" [attr.aria-label]="tr('Type de sélecteur')">
+              @for (o of selectors; track o.value) {
+                <label class="opt" [class.on]="s().selector === o.value">
+                  <input type="radio" name="selector" [checked]="s().selector === o.value" (change)="patch({ selector: o.value })" />
+                  <span><b>{{ tr(o.title) }}</b><span class="muted">{{ tr(o.text) }}</span></span>
+                </label>
+              }
+            </div>
+          </section>
+
+          <section class="card">
             <h2>{{ tr('Où créer l’e-mail') }}</h2>
             <p class="muted">{{ tr('Choix appliqué par le sélecteur de template pour toutes les tables.') }}</p>
             <div class="opts" role="radiogroup" [attr.aria-label]="tr('Où créer l’e-mail')">
@@ -93,7 +112,7 @@ const DELIVERIES: { value: Delivery; title: string; text: string }[] = [
             </div>
           </section>
 
-          @if (s().delivery !== 'crm') {
+          @if (s().delivery === 'graph' || s().delivery === 'both') {
             <section class="card">
               <h2>{{ tr('Outlook (Microsoft Graph)') }}</h2>
               <label class="f">{{ tr('Identifiant de l’application (client ID)') }}
@@ -135,11 +154,14 @@ const DELIVERIES: { value: Delivery; title: string; text: string }[] = [
                   <div class="check" [class.ok]="c.signedIn" [class.ko]="c.configured && !c.signedIn"><i>{{ c.signedIn ? '✓' : c.configured ? '✗' : '•' }}</i>{{ tr('Connexion Microsoft') }}@if (c.account) { <span class="muted"> · {{ c.account }}</span> }</div>
                   <div class="check" [class.ok]="c.mailbox" [class.ko]="c.signedIn && !c.mailbox"><i>{{ c.mailbox ? '✓' : c.signedIn ? '✗' : '•' }}</i>{{ tr('Boîte Outlook accessible (droit d’écrire des brouillons)') }}</div>
                 </div>
-                @if (c.error) { <div class="err" role="alert">{{ c.error }}</div> }
+                @if (c.error) { <div class="err" role="alert" style="white-space:pre-line">{{ c.error }}</div> }
+                @if (!c.error && c.steps.length) { <div class="muted" style="white-space:pre-line">{{ tr('Étapes silencieuses échouées avant la connexion :') }}
+{{ c.steps.join('\n') }}</div> }
               }
             </section>
           }
 
+          @if (s().delivery === 'crm' || s().delivery === 'both') {
           <section class="card">
             <h2>{{ tr('Envoi des e-mails') }}</h2>
             <label class="sw">
@@ -147,6 +169,7 @@ const DELIVERIES: { value: Delivery; title: string; text: string }[] = [
               <span><strong>{{ tr('Autoriser l’envoi') }}</strong><br><span class="muted">{{ tr('Interrupteur général. Désactivé : les templates « Aperçu, création et envoi » ne créent que le brouillon. À laisser désactivé dans les environnements de développement et de test.') }}</span></span>
             </label>
           </section>
+          }
 
           <div class="foot">
             <button class="btn primary" [disabled]="saving() || !dirty()" (click)="save()">{{ saving() ? tr('Enregistrement…') : tr('Enregistrer') }}</button>
@@ -166,6 +189,7 @@ export class SettingsApp {
   protected readonly langs = LANGS;
   protected readonly setLang = setLang;
   protected readonly deliveries = DELIVERIES;
+  protected readonly selectors = SELECTORS;
   protected readonly signIns: { value: SignIn; title: string; text: string }[] = [
     { value: 'sso', title: 'Authentification unique (SSO)', text: 'Connexion silencieuse avec la session Microsoft déjà ouverte par Dynamics ; une fenêtre ne s’ouvre que si Microsoft l’exige.' },
     { value: 'popup', title: 'Fenêtre de connexion', text: 'Affiche toujours la fenêtre de connexion Microsoft quand un jeton est nécessaire.' },
@@ -199,7 +223,7 @@ export class SettingsApp {
       await navigator.clipboard.writeText(this.redirect);
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1800);
-    } catch {  }
+    } catch { }
   }
 
   async save(): Promise<void> {
@@ -220,7 +244,7 @@ export class SettingsApp {
     this.testing.set(true);
     this.check.set(null);
     try {
-      this.check.set(await new GraphOutlook(this.s(), this.repo.userName()).check());
+      this.check.set(await new GraphOutlook(this.s(), () => this.repo.graphIdentity()).check());
     } finally {
       this.testing.set(false);
     }

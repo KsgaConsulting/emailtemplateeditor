@@ -1,0 +1,12 @@
+<customapirequestparameter uniquename="Parameters">
+  <description default="Optional JSON object with the values of the template parameters, for example {&quot;discount&quot;:&quot;10&quot;,&quot;offer&quot;:&quot;pro&quot;}. A lookup parameter takes the id of the record.">
+    <label description="Optional JSON object with the values of the template parameters, for example {&quot;discount&quot;:&quot;10&quot;,&quot;offer&quot;:&quot;pro&quot;}. A lookup parameter takes the id of the record." languagecode="1033" />
+  </description>
+  <displayname default="Parameters">
+    <label description="Parameters" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isoptional>1</isoptional>
+  <name>Parameters</name>
+  <type>10</type>
+</customapirequestparameter>

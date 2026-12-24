@@ -1,0 +1,11 @@
+<customapiresponseproperty uniquename="EmailId">
+  <description default="Id of the created email.">
+    <label description="Id of the created email." languagecode="1033" />
+  </description>
+  <displayname default="Email id">
+    <label description="Email id" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <name>EmailId</name>
+  <type>12</type>
+</customapiresponseproperty>

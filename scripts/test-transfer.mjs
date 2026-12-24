@@ -25,7 +25,7 @@ const test = async (name, fn) => {
 const G = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, '0')}`;
 const doc = (extra = {}) => JSON.stringify({ schemaVersion: 1, language: 1036, status: 'draft', model: { root: { fields: ['name'], links: [{ alias: 'c', via: 'parentcontactid', target: 'contact', fields: ['emailaddress1'] }] }, env: [{ name: 'ksga_Base' }] }, subject: [], body: '<p>x</p>', ...extra });
 const param = (n, over = {}) => ({ id: G(100 + n), key: `p${n}`, name: `P${n}`, type: 543210000, required: false, sortOrder: n * 10, state: 0, ...over });
-const template = (n, over = {}) => ({ id: G(n), name: `T${n}`, description: 'd', mode: 543210001, entityName: 'opportunity', categories: ['A', 'B'], state: 0, document: doc(), parameters: [param(n)], ...over });
+const template = (n, over = {}) => ({ id: G(n), name: `T${n}`, description: 'd', mode: 543210001, entityName: 'opportunity', tags: ['A', 'B'], category: '', order: null, state: 0, document: doc(), parameters: [param(n)], ...over });
 const file = (templates) => ({ format: 'ksga-emailtemplate-export', version: 1, exportedOn: '2026-12-14T00:00:00.000Z', environment: 'dev', templates });
 
 const target = (over = {}) => {
@@ -58,9 +58,9 @@ await test('lecture : JSON invalide, format et version', () => {
 });
 
 await test('lecture : erreurs de structure avec leur chemin', () => {
-  const bad = file([template(1, { id: 'x', mode: 5, entityName: '1abc', categories: ['a|b'], state: 3, document: '{"schemaVersion":2}' })]);
+  const bad = file([template(1, { id: 'x', mode: 5, entityName: '1abc', tags: ['a|b'], state: 3, document: '{"schemaVersion":2}' })]);
   const paths = T.parseFile(JSON.stringify(bad)).issues.map((i) => i.path);
-  for (const p of ['templates[0].id', 'templates[0].entityName', 'templates[0].mode', 'templates[0].categories', 'templates[0].state', 'templates[0].document']) assert.ok(paths.includes(p), p);
+  for (const p of ['templates[0].id', 'templates[0].entityName', 'templates[0].mode', 'templates[0].tags', 'templates[0].state', 'templates[0].document']) assert.ok(paths.includes(p), p);
 });
 
 await test('lecture : paramètres (clé, doublons, type, bornes, options, recherche)', () => {
@@ -118,7 +118,7 @@ await test('analyse : identique, modifié, et table non modifiable', async () =>
   t.store.set(same.id, { ...same, parameters: [] });
   t.params.set(same.id, same.parameters);
   assert.equal((await T.analyze(file([same]), t))[0].action, 'same');
-  const changed = template(1, { name: 'Autre', categories: ['Z'], state: 1 });
+  const changed = template(1, { name: 'Autre', tags: ['Z'], state: 1 });
   const p = (await T.analyze(file([changed]), t))[0];
   assert.equal(p.action, 'update');
   assert.deepEqual(p.changes, ['nom', 'catégories', 'état']);
@@ -209,12 +209,12 @@ await test('import : un élément identique n\'écrit rien', async () => {
 });
 
 await test('lignes Dataverse : aller-retour d\'un template et d\'un paramètre', () => {
-  const row = { ksga_emailtemplateid: '{ABC00000-0000-0000-0000-000000000001}', ksga_name: 'N', ksga_description: null, ksga_mode: 543210002, ksga_entityname: 'contact', ksga_categories: 'a|b', ksga_jsontemplate: '{}', statecode: 1 };
+  const row = { ksga_emailtemplateid: '{ABC00000-0000-0000-0000-000000000001}', ksga_name: 'N', ksga_description: null, ksga_mode: 543210002, ksga_entityname: 'contact', ksga_tags: 'a|b', ksga_categories: 'cat', ksga_order: 5, ksga_jsontemplate: '{}', statecode: 1 };
   const tpl = T.templateFromRow(row);
   assert.equal(tpl.id, 'abc00000-0000-0000-0000-000000000001');
-  assert.deepEqual(tpl.categories, ['a', 'b']);
+  assert.deepEqual(tpl.tags, ['a', 'b']); assert.equal(tpl.category, 'cat'); assert.equal(tpl.order, 5);
   assert.equal(tpl.state, 1);
-  assert.equal(T.templateColumns(tpl).ksga_categories, 'a|b');
+  assert.equal(T.templateColumns(tpl).ksga_tags, 'a|b'); assert.equal(T.templateColumns(tpl).ksga_categories, 'cat'); assert.equal(T.templateColumns(tpl).ksga_order, 5);
   const p = T.paramFromRow({ ksga_emailtemplateparameterid: G(5), ksga_key: 'k', ksga_name: 'K', ksga_type: 543210014, ksga_required: true, ksga_lookuptable: 'contact', ksga_lookupviewid: `{${G(7).toUpperCase()}}`, ksga_maxrecords: 50, ksga_lines: null, statecode: 0 }, 'Actifs');
   assert.equal(p.lookupViewId, G(7));
   assert.equal(p.lookupViewName, 'Actifs');

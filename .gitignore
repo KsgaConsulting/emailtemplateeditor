@@ -54,3 +54,8 @@ Thumbs.db
 # Données générées
 /seed/templates.json
 /seed/param-templates.json
+/seed/contact-templates.json
+
+/Plugins/**/bin/
+/Plugins/**/obj/
+*.snk

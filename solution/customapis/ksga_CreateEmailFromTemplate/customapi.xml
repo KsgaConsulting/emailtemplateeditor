@@ -1,0 +1,18 @@
+<customapi uniquename="ksga_CreateEmailFromTemplate">
+  <allowedcustomprocessingsteptype>0</allowedcustomprocessingsteptype>
+  <bindingtype>0</bindingtype>
+  <description default="Creates the email of an email template for a record (draft, or sent when Send is true) and returns the email id.">
+    <label description="Creates the email of an email template for a record (draft, or sent when Send is true) and returns the email id." languagecode="1033" />
+  </description>
+  <displayname default="Create email from template">
+    <label description="Create email from template" languagecode="1033" />
+  </displayname>
+  <iscustomizable>1</iscustomizable>
+  <isfunction>0</isfunction>
+  <isprivate>0</isprivate>
+  <name>ksga_CreateEmailFromTemplate</name>
+  <plugintypeid>
+    <plugintypeexportkey>63eb9e23-13fc-f111-a2cf-000d3ae7659b</plugintypeexportkey>
+  </plugintypeid>
+  <workflowsdkstepenabled>0</workflowsdkstepenabled>
+</customapi>

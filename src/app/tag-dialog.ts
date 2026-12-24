@@ -10,8 +10,11 @@ export interface TagOptionsResult {
   options: Def | null;
 }
 
-const DATE_PATTERNS = ['dd/MM/yyyy', 'dd/MM/yy', 'yyyy-MM-dd', 'dd/MM', 'MM/yyyy'];
-const DATETIME_PATTERNS = ['dd/MM/yyyy HH:mm', 'dd/MM/yyyy HH:mm:ss', 'yyyy-MM-dd HH:mm', 'HH:mm'];
+const NUMBER_PATTERNS = ['#,##0.00', '#,##0', '#,##0.0', '0.00', '0', '0.0', '000000'];
+const MONEY_PATTERNS = ['#,##0.00', '#,##0', '0.00', '#,##0.00 €', '#,##0.00 $', '€ #,##0.00', '$ #,##0.00'];
+const BOOL_PAIRS: [string, string][] = [['Oui', 'Non'], ['Yes', 'No'], ['Vrai', 'Faux'], ['True', 'False'], ['1', '0'], ['✓', '✗']];
+const DATE_PATTERNS =['dd/MM/yyyy', 'dd/MM/yy', 'yyyy-MM-dd', 'yyyyMMdd', 'dd.MM.yyyy', 'dd-MM-yyyy', 'dd/MM', 'MM/yyyy'];
+const DATETIME_PATTERNS = ['dd/MM/yyyy HH:mm', 'dd/MM/yyyy HH:mm:ss', 'yyyy-MM-dd HH:mm', 'yyyyMMddHHmm', 'yyyyMMddHHmmss', 'HH:mm'];
 
 @Component({
   selector: 'ks-tag-dialog',
@@ -31,7 +34,7 @@ const DATETIME_PATTERNS = ['dd/MM/yyyy HH:mm', 'dd/MM/yyyy HH:mm:ss', 'yyyy-MM-d
           @if (mode() === 'value') {
             <div class="fs">
               <span class="lg">{{ tr('Format de la valeur') }}</span>
-              <select class="sel lg" [attr.aria-label]="tr('Format de la donnée')" (change)="kind.set($any($event.target).value)">
+              <select class="sel lg" [attr.aria-label]="tr('Format de la donnée')" (change)="onKind($any($event.target).value)">
                 <option value="" [selected]="kind() === ''">{{ tr('Automatique (texte de Dataverse)') }}</option>
                 <option value="number" [selected]="kind() === 'number'">{{ tr('Nombre') }}</option>
                 <option value="money" [selected]="kind() === 'money'">{{ tr('Montant') }}</option>
@@ -42,6 +45,22 @@ const DATETIME_PATTERNS = ['dd/MM/yyyy HH:mm', 'dd/MM/yyyy HH:mm:ss', 'yyyy-MM-d
               @if (suggested() && suggested() !== kind()) { <span class="hint">{{ tr('Conseil : ce champ est de type « {0} » dans Dataverse.', tr(typeNames[suggested()])) }}</span> }
 
               @if (kind() === 'number' || kind() === 'money') {
+                <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                  <span class="hint">{{ tr('Présentation') }}</span>
+                  <select class="sel" [attr.aria-label]="tr('Présentation du nombre')" (change)="onPatternSelect($any($event.target).value)">
+                    <option value="" [selected]="!custom() && pattern() === ''">{{ tr('Selon les décimales et la devise') }}</option>
+                    @for (p of patterns(); track p) { <option [value]="p" [selected]="!custom() && pattern() === p">{{ p }}</option> }
+                    <option value="__custom" [selected]="custom()">{{ tr('Format personnalisé…') }}</option>
+                  </select>
+                  @if (custom()) {
+                    <input class="inp" style="width:200px;height:32px" [attr.aria-label]="tr('Format personnalisé')" placeholder="#,##0.00" [value]="pattern()" (input)="pattern.set($any($event.target).value)" />
+                  }
+                </div>
+                @if (custom()) {
+                  <span class="hint">{{ tr('Modèle : 0 = chiffre obligatoire, # = chiffre facultatif, virgule = séparateur de milliers, point = décimales. Le texte autour est conservé : 000000, #,##0.00 €, 0.0 %…') }}</span>
+                }
+              }
+              @if ((kind() === 'number' || kind() === 'money') && !custom() && pattern() === '') {
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                   <span class="hint">{{ tr('Décimales') }}</span>
                   <select class="sel" [attr.aria-label]="tr('Nombre de décimales')" (change)="decimals.set($any($event.target).value)">
@@ -60,19 +79,36 @@ const DATETIME_PATTERNS = ['dd/MM/yyyy HH:mm', 'dd/MM/yyyy HH:mm:ss', 'yyyy-MM-d
               @if (kind() === 'date' || kind() === 'datetime') {
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
                   <span class="hint">{{ tr('Présentation') }}</span>
-                  <select class="sel" [attr.aria-label]="tr('Présentation de la date')" (change)="pattern.set($any($event.target).value)">
-                    <option value="" [selected]="pattern() === ''">{{ tr('Réglage du document') }}</option>
-                    @for (p of patterns(); track p) { <option [value]="p" [selected]="pattern() === p">{{ p }}</option> }
+                  <select class="sel" [attr.aria-label]="tr('Présentation de la date')" (change)="onPatternSelect($any($event.target).value)">
+                    <option value="" [selected]="!custom() && pattern() === ''">{{ tr('Réglage du document') }}</option>
+                    @for (p of patterns(); track p) { <option [value]="p" [selected]="!custom() && pattern() === p">{{ p }}</option> }
+                    <option value="__custom" [selected]="custom()">{{ tr('Format personnalisé…') }}</option>
                   </select>
+                  @if (custom()) {
+                    <input class="inp" style="width:200px;height:32px" [attr.aria-label]="tr('Format personnalisé')" placeholder="yyyyMMdd" [value]="pattern()" (input)="pattern.set($any($event.target).value)" />
+                  }
                 </div>
+                @if (custom()) {
+                  <span class="hint">{{ tr('Lettres reconnues : yyyy (année), yy (année sur 2 chiffres), MM (mois), dd (jour), HH (heure), mm (minutes), ss (secondes). Le reste est gardé tel quel : yyyyMMdd, dd.MM.yyyy, yyyy/MM/dd HH:mm…') }}</span>
+                }
               }
               @if (kind() === 'boolean') {
                 <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-                  <span class="hint">{{ tr('Vrai') }}</span>
-                  <input class="inp" style="width:130px;height:32px" [attr.aria-label]="tr('Texte pour vrai')" [placeholder]="tr('Oui')" [value]="trueLabel()" (input)="trueLabel.set($any($event.target).value)" />
-                  <span class="hint">{{ tr('Faux') }}</span>
-                  <input class="inp" style="width:130px;height:32px" [attr.aria-label]="tr('Texte pour faux')" [placeholder]="tr('Non')" [value]="falseLabel()" (input)="falseLabel.set($any($event.target).value)" />
+                  <span class="hint">{{ tr('Présentation') }}</span>
+                  <select class="sel" [attr.aria-label]="tr('Présentation oui / non')" (change)="onBool($any($event.target).value)">
+                    <option value="" [selected]="boolSel() === ''">{{ tr('Automatique (texte de Dataverse)') }}</option>
+                    @for (p of boolPairs; track $index) { <option [value]="$index" [selected]="boolSel() === '' + $index">{{ p[0] }} / {{ p[1] }}</option> }
+                    <option value="custom" [selected]="boolSel() === 'custom'">{{ tr('Format personnalisé…') }}</option>
+                  </select>
                 </div>
+                @if (boolSel() === 'custom') {
+                  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                    <span class="hint">{{ tr('Vrai') }}</span>
+                    <input class="inp" style="width:130px;height:32px" [attr.aria-label]="tr('Texte pour vrai')" [placeholder]="tr('Oui')" [value]="trueLabel()" (input)="trueLabel.set($any($event.target).value)" />
+                    <span class="hint">{{ tr('Faux') }}</span>
+                    <input class="inp" style="width:130px;height:32px" [attr.aria-label]="tr('Texte pour faux')" [placeholder]="tr('Non')" [value]="falseLabel()" (input)="falseLabel.set($any($event.target).value)" />
+                  </div>
+                }
               }
               @if (kind() !== '') { <span class="hint">{{ tr('Exemple :') }} <strong>{{ sample() }}</strong></span> }
             </div>
@@ -109,6 +145,7 @@ export class TagDialog {
   readonly decimals = signal('');
   readonly currency = signal('');
   readonly pattern = signal('');
+  readonly custom = signal(false);
   readonly trueLabel = signal('');
   readonly falseLabel = signal('');
   readonly ifEmpty = signal('');
@@ -117,7 +154,41 @@ export class TagDialog {
   readonly typeNames: Record<string, string> = { number: 'nombre', money: 'montant', date: 'date', boolean: 'oui / non' };
 
   readonly label = computed(() => labelOf(this.store.def() ?? {}, this.ref()));
-  readonly patterns = computed(() => (this.kind() === 'datetime' ? DATETIME_PATTERNS : DATE_PATTERNS));
+  readonly boolPairs = BOOL_PAIRS;
+  readonly boolCustom = signal(false);
+  readonly boolSel = computed(() => {
+    if (this.boolCustom()) return 'custom';
+    const t = this.trueLabel().trim(), f = this.falseLabel().trim();
+    if (!t && !f) return '';
+    const i = BOOL_PAIRS.findIndex((p) => p[0] === t && p[1] === f);
+    return i >= 0 ? String(i) : 'custom';
+  });
+  readonly patterns = computed(() => this.patternsFor(this.kind()));
+
+  private patternsFor(kind: string): string[] {
+    return kind === 'datetime' ? DATETIME_PATTERNS : kind === 'number' ? NUMBER_PATTERNS : kind === 'money' ? MONEY_PATTERNS : DATE_PATTERNS;
+  }
+
+  onKind(v: string): void {
+    if (v !== this.kind()) {
+      this.pattern.set('');
+      this.custom.set(false);
+      this.boolCustom.set(false);
+    }
+    this.kind.set(v);
+  }
+
+  onBool(v: string): void {
+    this.boolCustom.set(v === 'custom');
+    if (v === '') {
+      this.trueLabel.set('');
+      this.falseLabel.set('');
+    } else if (v !== 'custom') {
+      const p = BOOL_PAIRS[Number(v)];
+      this.trueLabel.set(p[0]);
+      this.falseLabel.set(p[1]);
+    }
+  }
 
   readonly sample = computed(() => {
     const opts = this.build();
@@ -139,6 +210,7 @@ export class TagDialog {
       this.decimals.set(typeof f.decimals === 'number' ? String(f.decimals) : '');
       this.currency.set(f.currency ?? '');
       this.pattern.set(f.pattern ?? '');
+      this.custom.set(!!f.pattern && !this.patternsFor(f.kind ?? '').includes(f.pattern));
       this.trueLabel.set(f.trueLabel ?? '');
       this.falseLabel.set(f.falseLabel ?? '');
       this.ifEmpty.set(o['ifEmpty'] ?? '');
@@ -146,6 +218,7 @@ export class TagDialog {
     void resolveRef(this.store.def(), this.store.record()?.entityName ?? '', this.repo, this.ref()).then((r) => {
       const s = r.kind === 'number' ? 'number' : r.kind === 'money' ? 'money' : r.kind === 'date' ? 'date' : r.kind === 'boolean' ? 'boolean' : '';
       this.suggested.set(s);
+      if (s && !this.kind() && !this.initial()?.['format']) this.kind.set(s);
     });
   }
 
@@ -156,7 +229,7 @@ export class TagDialog {
       const f: Def = { kind: this.kind() };
       if ((this.kind() === 'number' || this.kind() === 'money') && this.decimals() !== '') f['decimals'] = Number(this.decimals());
       if (this.kind() === 'money' && this.currency()) f['currency'] = this.currency();
-      if ((this.kind() === 'date' || this.kind() === 'datetime') && this.pattern()) f['pattern'] = this.pattern();
+      if (this.kind() !== 'boolean' && this.pattern().trim()) f['pattern'] = this.pattern();
       if (this.kind() === 'boolean') {
         if (this.trueLabel().trim()) f['trueLabel'] = this.trueLabel().trim();
         if (this.falseLabel().trim()) f['falseLabel'] = this.falseLabel().trim();
@@ -167,7 +240,18 @@ export class TagDialog {
     return Object.keys(out).length ? out : null;
   }
 
+  onPatternSelect(v: string): void {
+    if (v === '__custom') {
+      this.custom.set(true);
+      return;
+    }
+    this.custom.set(false);
+    this.pattern.set(v);
+  }
+
   reset(): void {
+    this.custom.set(false);
+    this.boolCustom.set(false);
     this.mode.set('value');
     this.kind.set('');
     this.decimals.set('');

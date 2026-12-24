@@ -24,6 +24,7 @@ export interface LookupMeta {
   via: string;
   label: string;
   target: string;
+  logical?: boolean;
 }
 
 export const CTX_ITEMS: CatItem[] = [
@@ -122,6 +123,8 @@ export interface TemplateInfo {
   id: string;
   name: string;
   categories: string[];
+  category: string;
+  order: number | null;
   description: string;
   mode: TemplateMode;
 }
@@ -133,20 +136,23 @@ export interface Launch {
   categories: string[];
   templateId?: string;
   params: Record<string, string>;
+  action?: 'open' | 'send';
 }
 
-export type Delivery = 'crm' | 'graph' | 'both';
+export type Delivery = 'crm' | 'link' | 'graph' | 'both';
 export type SignIn = 'sso' | 'popup';
+export type SelectorStyle = 'advanced' | 'simple';
 
 export interface AppSettings {
   delivery: Delivery;
   graphSignIn: SignIn;
+  selector: SelectorStyle;
   graphClientId: string;
   graphTenantId: string;
   allowSend: boolean;
 }
 
-export const DEFAULT_SETTINGS: AppSettings = { delivery: 'crm', graphSignIn: 'sso', graphClientId: '', graphTenantId: 'organizations', allowSend: false };
+export const DEFAULT_SETTINGS: AppSettings = { delivery: 'crm', graphSignIn: 'sso', selector: 'advanced', graphClientId: '', graphTenantId: 'organizations', allowSend: false };
 
 export interface ButtonInfo {
   id: string;
@@ -161,13 +167,18 @@ export interface ButtonInfo {
   sequence: number;
   ruleWebResource: string;
   ruleFunction: string;
+  templateId?: string;
+  action?: ButtonAction;
 }
+export type ButtonAction = 'select' | 'open' | 'send';
 export type ButtonSpec = Pick<ButtonInfo, 'table' | 'appId' | 'label' | 'categories' | 'icon'> & {
   sequence?: number;
   title?: string;
   subtitle?: string;
   ruleWebResource?: string;
   ruleFunction?: string;
+  templateId?: string;
+  action?: ButtonAction;
 };
 export interface ImageResource { name: string; managed: boolean }
 export interface CommandInfo { id: string; label: string; sequence: number; ours: boolean; icon?: string }

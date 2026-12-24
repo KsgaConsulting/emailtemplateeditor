@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
-import { AppInfo, BUTTON_ICONS, ButtonInfo, ButtonSpec, CommandInfo, ImageResource } from './model';
+import { AppInfo, BUTTON_ICONS, ButtonAction, ButtonInfo, ButtonSpec, CommandInfo, ImageResource } from './model';
 import { Repository } from './repository';
 import { tr } from './i18n';
 
@@ -32,7 +32,6 @@ interface BarItem { id: string; label: string; ours: boolean; draft: boolean; ic
     .body > * { flex-shrink: 0; }
     footer { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 12px 22px; border-top: 1px solid #dfe3eb; background: #f8f9fc; flex-shrink: 0; }
     header { flex-shrink: 0; }
-    
     @media (max-height: 760px) {
       .overlay { padding: 6px; }
       header { padding: 8px 16px; }
@@ -73,7 +72,6 @@ interface BarItem { id: string; label: string; ours: boolean; draft: boolean; ic
     .icon.on { border-color: #2748c9; background: #f3f6ff; color: #1b3aa6; }
     .cur { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: #38415a; }
     .cur img { width: 28px; height: 28px; object-fit: contain; border: 1px solid #dfe3eb; border-radius: 6px; padding: 2px; }
-    
     .cbar { display: flex; align-items: stretch; gap: 2px; padding: 8px; background: #fff; border: 1px solid #c9cfdb; border-radius: 10px; overflow-x: auto; min-height: 64px; box-shadow: inset 0 -2px 0 #eef0f5; }
     .cmd { position: relative; flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 72px; max-width: 110px; padding: 6px 8px; border-radius: 8px; border: 1px solid transparent; font-size: 12px; color: #38415a; text-align: center; user-select: none; }
     .cmd .ph { width: 24px; height: 24px; border-radius: 6px; background: #e3e7ef; }
@@ -131,8 +129,8 @@ interface BarItem { id: string; label: string; ours: boolean; draft: boolean; ic
               <label class="f">{{ tr('Libellé du bouton') }}
                 <input class="t" type="text" [value]="label()" (input)="label.set($any($event.target).value)" />
               </label>
-              <label class="f">{{ tr('Catégories') }}
-                <input class="t" type="text" [value]="categoriesText()" [placeholder]="tr('Toutes (séparées par |)')" (input)="categoriesText.set($any($event.target).value)" />
+              <label class="f">{{ tr('Tags') }}
+                <input class="t" type="text" [value]="categoriesText()" [placeholder]="tr('Tous (séparés par |)')" (input)="categoriesText.set($any($event.target).value)" />
               </label>
             </div>
             <div class="grid2">
@@ -145,10 +143,24 @@ interface BarItem { id: string; label: string; ours: boolean; draft: boolean; ic
             </div>
             <p class="muted">{{ tr('Le titre et le sous-titre s’affichent quand on survole le bouton.') }}</p>
             @if (tableCategories().length) {
-              <div class="row" role="group" [attr.aria-label]="tr('Catégories')">
-                <span class="muted">{{ tr('Catégories des templates de cette table :') }}</span>
+              <div class="row" role="group" [attr.aria-label]="tr('Tags')">
+                <span class="muted">{{ tr('Tags des templates de cette table :') }}</span>
                 @for (c of tableCategories(); track c) { <button class="chip" [class.on]="hasCategory(c)" (click)="toggleCategory(c)">{{ c }}</button> }
               </div>
+            }
+            <label class="f" style="max-width:520px">{{ tr('Template') }}
+              <select class="t" [attr.aria-label]="tr('Template')" (change)="onTemplate($any($event.target).value)">
+                <option value="" [selected]="!templateId()">{{ tr('Choisi dans la liste, à chaque clic') }}</option>
+                @for (t of templateList(); track t.id) { <option [value]="t.id" [selected]="templateId() === t.id">{{ t.name }}</option> }
+              </select>
+            </label>
+            @if (templateId()) {
+              <div class="row" role="radiogroup" [attr.aria-label]="tr('Action du bouton')">
+                <button class="chip" role="radio" [attr.aria-checked]="action() === 'open'" [class.on]="action() === 'open'" (click)="action.set('open')">{{ tr('Créer l’e-mail et l’ouvrir') }}</button>
+                <button class="chip" role="radio" [attr.aria-checked]="action() === 'send'" [class.on]="action() === 'send'" (click)="action.set('send')">{{ tr('Envoyer directement et afficher le résultat') }}</button>
+                <button class="chip" role="radio" [attr.aria-checked]="action() === 'select'" [class.on]="action() === 'select'" (click)="action.set('select')">{{ tr('Ouvrir le sélecteur') }}</button>
+              </div>
+              <p class="muted">{{ tr('Si le template demande des paramètres, la petite fenêtre s’ouvre pour les saisir, puis l’action est faite.') }}</p>
             }
 
             <div class="row">
@@ -296,6 +308,9 @@ export class ButtonDialog implements OnInit, AfterViewInit, OnDestroy {
   readonly iconTab = signal<'gallery' | 'web'>('gallery');
   readonly imageQuery = signal('');
   readonly tableCategories = signal<string[]>([]);
+  readonly templateList = signal<{ id: string; name: string }[]>([]);
+  readonly templateId = signal('');
+  readonly action = signal<ButtonAction>('open');
   readonly tableTemplates = signal(-1);
   readonly draftIndex = signal(0);
   readonly ruleMode = signal<'none' | 'js'>('none');
@@ -350,6 +365,8 @@ export class ButtonDialog implements OnInit, AfterViewInit, OnDestroy {
     this.tipTitle.set(e.title && e.title !== e.label ? e.title : '');
     this.tipSubtitle.set(e.subtitle);
     this.categoriesText.set(e.categories.join('|'));
+    this.templateId.set(e.templateId ?? '');
+    this.action.set(e.templateId ? e.action ?? 'select' : 'open');
     this.icon.set(e.icon || BUTTON_ICONS[0].file);
     this.iconTab.set(BUTTON_ICONS.some((i) => i.file === e.icon) ? 'gallery' : 'web');
     if (e.ruleWebResource && e.ruleFunction) {
@@ -394,9 +411,11 @@ export class ButtonDialog implements OnInit, AfterViewInit, OnDestroy {
 
   private loadTemplatesInfo(table: string): void {
     this.tableCategories.set([]);
+    this.templateList.set([]);
     this.tableTemplates.set(-1);
     void this.repo.templates(table).then((list) => {
       this.tableTemplates.set(list.length);
+      this.templateList.set(list.map((x) => ({ id: x.id, name: x.name })).sort((a, b) => a.name.localeCompare(b.name)));
       this.tableCategories.set([...new Set(list.flatMap((x) => x.categories))].sort((a, b) => a.localeCompare(b)));
     }).catch(() => undefined);
   }
@@ -404,9 +423,15 @@ export class ButtonDialog implements OnInit, AfterViewInit, OnDestroy {
   pickTable(name: string): void {
     this.table.set(name);
     this.categoriesText.set('');
+    this.templateId.set('');
     this.draftIndex.set(0);
     this.loadTemplatesInfo(name);
     this.loadCommands();
+  }
+
+  onTemplate(id: string): void {
+    this.templateId.set(id);
+    if (id && this.action() === 'select') this.action.set('open');
   }
 
   private categoryList(): string[] { return this.categoriesText().split('|').map((c) => c.trim()).filter(Boolean); }
@@ -446,7 +471,7 @@ export class ButtonDialog implements OnInit, AfterViewInit, OnDestroy {
       await navigator.clipboard.writeText(RULE_SAMPLE);
       this.copied.set(true);
       setTimeout(() => this.copied.set(false), 1800);
-    } catch {  }
+    } catch { }
   }
 
 
@@ -521,6 +546,7 @@ export class ButtonDialog implements OnInit, AfterViewInit, OnDestroy {
     const plan = this.sequencePlan();
     const spec: ButtonSpec = {
       table: this.table(), appId: this.appId(), label: this.label().trim(), title: this.tipTitle().trim(), subtitle: this.tipSubtitle().trim(), categories: this.categoryList(), icon: this.icon(),
+      templateId: this.templateId(), action: this.templateId() ? this.action() : 'select',
       sequence: plan.draft,
       ruleWebResource: js ? this.ruleScript() : '', ruleFunction: js ? this.ruleFunction().trim() : '',
     };
@@ -528,11 +554,12 @@ export class ButtonDialog implements OnInit, AfterViewInit, OnDestroy {
     this.busy.set(true);
     this.error.set('');
     try {
-      if (e) await this.repo.updateButton(e.id, spec); else await this.repo.createButton(spec);
-      for (const o of plan.others) await this.repo.setButtonSequence(o.id, o.sequence);
-      await this.repo.publishButtons();
+      let publish = true;
+      if (e) publish = await this.repo.updateButton(e.id, spec); else await this.repo.createButton(spec);
+      for (const o of plan.others) { await this.repo.setButtonSequence(o.id, o.sequence); publish = true; }
+      if (publish) await this.repo.publishButtons();
       const where = `${this.tableLabel()} · ${this.appName()}`;
-      this.saved.emit(e ? tr('Bouton modifié.') : tr('Bouton créé ({0}).', where));
+      this.saved.emit(!e ? tr('Bouton créé ({0}).', where) : publish ? tr('Bouton modifié.') : tr('Bouton modifié : pris en compte tout de suite.'));
     } catch (err) {
       this.error.set(tr('Action impossible : {0}', (err as Error).message));
     } finally {

@@ -189,7 +189,7 @@ Ksga.EmailTemplate.CategoryEditor.autoAttach = function () {
 
     try {
         Ksga.EmailTemplate.Messages.detectLanguage();
-        editor.init(window.parent.Xrm.Page, "ksga_categories");
+        editor.init(window.parent.Xrm.Page, "ksga_tags");
     } catch (e) {
     }
 

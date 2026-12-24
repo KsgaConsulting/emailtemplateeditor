@@ -99,9 +99,25 @@
                     <row>
                       <cell id="{F2E0BBC4-3FC1-4869-8F1F-44A102141CA5}" showlabel="true">
                         <labels>
-                          <label description="Categories" languagecode="1033" />
+                          <label description="Category" languagecode="1033" />
                         </labels>
                         <control id="ksga_categories" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ksga_categories" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{A3C1D7E2-5B94-4F0A-9D18-2E6B7C40F1A5}" showlabel="true">
+                        <labels>
+                          <label description="Order" languagecode="1033" />
+                        </labels>
+                        <control id="ksga_order" classid="{C6D124CA-7EDA-4A60-AEA9-7FB8D318B68F}" datafieldname="ksga_order" />
+                      </cell>
+                    </row>
+                    <row>
+                      <cell id="{B7D2E9F3-6CA5-4A1B-8E29-3F7C8D51A2B6}" showlabel="true">
+                        <labels>
+                          <label description="Tags" languagecode="1033" />
+                        </labels>
+                        <control id="ksga_tags" classid="{4273EDBD-AC1D-40d3-9FB2-095C621B552D}" datafieldname="ksga_tags" />
                       </cell>
                     </row>
                     <row>

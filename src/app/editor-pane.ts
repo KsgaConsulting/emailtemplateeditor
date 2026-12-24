@@ -249,7 +249,7 @@ function editorToSubject(el: HTMLElement, prev: Def[]): Def[] {
       const raw = n.getAttribute('data-raw');
       const ref = n.getAttribute('data-ref');
       if (raw) {
-        try { out.push(JSON.parse(raw)); } catch {  }
+        try { out.push(JSON.parse(raw)); } catch { }
       } else if (ref) {
         const old = prevTags.find((t, i) => i >= tagIndex && t.ref === ref);
         tagIndex = old ? prevTags.indexOf(old) + 1 : tagIndex;
@@ -582,7 +582,7 @@ export class EditorPane {
     document.execCommand('styleWithCSS', false, cmd === 'foreColor' || cmd === 'hiliteColor' ? 'true' : 'false');
     if (cmd === 'spanStyle') {
       let css: Record<string, string> = {};
-      try { css = JSON.parse(value ?? '{}'); } catch {  }
+      try { css = JSON.parse(value ?? '{}'); } catch { }
       this.styleSelection(css);
     } else document.execCommand(cmd, false, value);
     if (tags.length) {
@@ -707,7 +707,7 @@ export class EditorPane {
         case 'fontSize': if (value && TAG_SIZES[value]) ensure().style.fontSize = TAG_SIZES[value]; break;
         case 'spanStyle': {
           let css: Record<string, string> = {};
-          try { css = JSON.parse(value ?? '{}'); } catch {  }
+          try { css = JSON.parse(value ?? '{}'); } catch { }
           for (const [k, v] of Object.entries(css)) if (v) ensure().style.setProperty(k, v);
           break;
         }

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AppInfo, AppSettings, ButtonInfo, ButtonSpec, CommandInfo, ImageResource, Cell, TableInfo, DEFAULT_SETTINGS, Def, DraftEmail, EnvVar, Launch, TemplateInfo, templateMode, ParamDef, datePolicy, paramType, parseChoices, FieldMeta, LookupMeta, OptionMeta, RecordHit, RelationMeta, RecordInfo, TestData, catalog, emptyDefinition } from './model';
+import { AppInfo, AppSettings, ButtonAction, ButtonInfo, ButtonSpec, CommandInfo, ImageResource, Cell, TableInfo, DEFAULT_SETTINGS, Def, DraftEmail, EnvVar, Launch, TemplateInfo, templateMode, ParamDef, datePolicy, paramType, parseChoices, FieldMeta, LookupMeta, OptionMeta, RecordHit, RelationMeta, RecordInfo, TestData, catalog, emptyDefinition } from './model';
 import { tr } from './i18n';
 import { ExportParam, ExportTemplate, PARAM_COLUMNS, TEMPLATE_COLUMNS, Target, TemplateRow, Writer, paramFromRow, templateFromRow } from './transfer';
 
@@ -34,13 +34,14 @@ export abstract class Repository {
   abstract commandBar(table: string, appId: string): Promise<CommandInfo[]>;
   abstract scripts(): Promise<string[]>;
   abstract removeButton(id: string): Promise<void>;
-  abstract updateButton(id: string, spec: ButtonSpec): Promise<void>;
+  abstract updateButton(id: string, spec: ButtonSpec): Promise<boolean>;
   abstract setButtonSequence(id: string, sequence: number): Promise<void>;
   abstract images(): Promise<ImageResource[]>;
   abstract uploadIcon(fileName: string, svg: string): Promise<string>;
   abstract templateTables(): Promise<{ name: string; count: number }[]>;
   abstract publishButtons(): Promise<void>;
   abstract userName(): string;
+  abstract graphIdentity(): Promise<{ hint: string; objectId: string }>;
   abstract sendEmail(id: string): Promise<void>;
   abstract recordLabel(entity: string, id: string): Promise<string>;
   abstract openEmail(id: string): Promise<void>;
@@ -78,7 +79,7 @@ export function readTransfer(search: string): { tab: 'export' | 'import'; ids: s
     const o = JSON.parse(q.get('data') ?? '{}');
     if (typeof o.tab === 'string') tab = o.tab;
     if (Array.isArray(o.ids)) ids = o.ids;
-  } catch {  }
+  } catch { }
   const clean = ids.map((v) => String(v).replace(/[{}]/g, '').toLowerCase()).filter((v) => GUID.test(v));
   return { tab: tab === 'import' ? 'import' : 'export', ids: [...new Set(clean)] };
 }
@@ -96,7 +97,8 @@ export function readLaunch(search: string): Launch | null {
     const tid = o.templateId ? String(o.templateId).replace(/[{}]/g, '').toLowerCase() : '';
     const params: Record<string, string> = {};
     for (const [k, v] of Object.entries(o.params ?? {})) if (v !== null && v !== undefined) params[k] = String(v);
-    return { mode: 'selector', entity, id, categories, templateId: GUID.test(tid) ? tid : undefined, params };
+    const templateId = GUID.test(tid) ? tid : undefined;
+    return { mode: 'selector', entity, id, categories, templateId, params, action: templateId && (o.action === 'open' || o.action === 'send') ? o.action : undefined };
   } catch {
     return null;
   }
@@ -153,8 +155,8 @@ export class XrmRepository extends Repository {
   }
 
   async load(id: string): Promise<LoadResult> {
-    const r = await this.xrm.WebApi.retrieveRecord(TABLE, id, '?$select=ksga_name,ksga_entityname,ksga_categories,ksga_jsontemplate');
-    const categories = String(r.ksga_categories ?? '').split('|').map((s: string) => s.trim()).filter(Boolean);
+    const r = await this.xrm.WebApi.retrieveRecord(TABLE, id, '?$select=ksga_name,ksga_entityname,ksga_tags,ksga_jsontemplate');
+    const categories = String(r.ksga_tags ?? '').split('|').map((s: string) => s.trim()).filter(Boolean);
     return {
       record: { id, name: String(r.ksga_name ?? ''), entityName: String(r.ksga_entityname ?? ''), categories },
       json: r.ksga_jsontemplate ?? null,
@@ -193,14 +195,14 @@ export class XrmRepository extends Repository {
 
   async lookups(entity: string): Promise<LookupMeta[]> {
     const j = await this.get(
-      `EntityDefinitions(LogicalName='${encodeURIComponent(entity)}')/Attributes/Microsoft.Dynamics.CRM.LookupAttributeMetadata?$select=LogicalName,Targets,DisplayName,AttributeOf,IsValidForRead`,
+      `EntityDefinitions(LogicalName='${encodeURIComponent(entity)}')/Attributes/Microsoft.Dynamics.CRM.LookupAttributeMetadata?$select=LogicalName,Targets,DisplayName,AttributeOf,IsValidForRead,IsLogical`,
     );
     const out: LookupMeta[] = [];
     for (const a of j.value as Def[]) {
       if (a.AttributeOf || !a.IsValidForRead) continue;
       const label = a.DisplayName?.UserLocalizedLabel?.Label;
       if (!label) continue;
-      for (const target of a.Targets ?? []) out.push({ via: a.LogicalName, label, target });
+      for (const target of a.Targets ?? []) out.push({ via: a.LogicalName, label, target, ...(a.IsLogical ? { logical: true } : {}) });
     }
     return out.sort((a, b) => a.label.localeCompare(b.label, 'fr'));
   }
@@ -275,11 +277,15 @@ export class XrmRepository extends Repository {
   async templates(entity: string): Promise<TemplateInfo[]> {
     if (!SAFE.test(entity)) throw new Error(tr('Nom de table invalide : {0}', entity));
     const filter = encodeURIComponent(`ksga_entityname eq '${entity}' and statecode eq 0`);
-    const j = await this.getData(`ksga_emailtemplates?$select=ksga_name,ksga_categories,ksga_description,ksga_mode&$filter=${filter}&$orderby=ksga_name`);
-    return (j.value as Def[]).map((x) => ({
+    const j = await this.getData(`ksga_emailtemplates?$select=ksga_name,ksga_tags,ksga_categories,ksga_order,ksga_description,ksga_mode&$filter=${filter}&$orderby=ksga_name`);
+    const rank = (x: Def): number => (x.ksga_order === null || x.ksga_order === undefined ? Number.MAX_SAFE_INTEGER : Number(x.ksga_order));
+    const sorted = [...(j.value as Def[])].sort((a, b) => rank(a) - rank(b) || String(a.ksga_name ?? '').localeCompare(String(b.ksga_name ?? '')));
+    return sorted.map((x) => ({
       id: String(x.ksga_emailtemplateid),
       name: String(x.ksga_name ?? ''),
-      categories: String(x.ksga_categories ?? '').split('|').map((c) => c.trim()).filter(Boolean),
+      categories: String(x.ksga_tags ?? '').split('|').map((c) => c.trim()).filter(Boolean),
+      category: String(x.ksga_categories ?? '').trim(),
+      order: x.ksga_order === null || x.ksga_order === undefined ? null : Number(x.ksga_order),
       description: String(x.ksga_description ?? ''),
       mode: templateMode(x.ksga_mode),
     }));
@@ -329,6 +335,18 @@ export class XrmRepository extends Repository {
     }
   }
 
+  async graphIdentity(): Promise<{ hint: string; objectId: string }> {
+    const fallback = this.userName();
+    try {
+      const id = String(this.xrm.Utility.getGlobalContext().userSettings.userId).replace(/[{}]/g, '');
+      if (!GUID_RE.test(id)) return { hint: fallback, objectId: '' };
+      const j = await this.getData(`systemusers(${id})?$select=domainname,azureactivedirectoryobjectid`);
+      return { hint: String(j.domainname || fallback), objectId: String(j.azureactivedirectoryobjectid ?? '') };
+    } catch {
+      return { hint: fallback, objectId: '' };
+    }
+  }
+
   async settings(): Promise<AppSettings> {
     const j = await this.getData(`environmentvariabledefinitions?$select=schemaname,defaultvalue&$expand=environmentvariabledefinition_environmentvariablevalue($select=value)&$filter=startswith(schemaname,'ksga_')`);
     const v = (name: string, fallback: string): string => {
@@ -336,8 +354,9 @@ export class XrmRepository extends Repository {
       return String(d?.environmentvariabledefinition_environmentvariablevalue?.[0]?.value ?? d?.defaultvalue ?? fallback);
     };
     return {
-      delivery: ((): AppSettings['delivery'] => { const d = v('ksga_Delivery', 'crm').trim().toLowerCase(); return d === 'graph' || d === 'both' ? d : 'crm'; })(),
+      delivery: ((): AppSettings['delivery'] => { const d = v('ksga_Delivery', 'crm').trim().toLowerCase(); return d === 'graph' || d === 'both' || d === 'link' ? d : 'crm'; })(),
       graphSignIn: v('ksga_GraphSignIn', 'sso').trim().toLowerCase() === 'popup' ? 'popup' : 'sso',
+      selector: v('ksga_SelectorStyle', 'advanced').trim().toLowerCase() === 'simple' ? 'simple' : 'advanced',
       graphClientId: v('ksga_GraphClientId', '').trim(),
       graphTenantId: v('ksga_GraphTenantId', DEFAULT_SETTINGS.graphTenantId).trim() || DEFAULT_SETTINGS.graphTenantId,
       allowSend: ['yes', 'true', '1'].includes(v('ksga_AllowSend', 'no').trim().toLowerCase()),
@@ -345,7 +364,7 @@ export class XrmRepository extends Repository {
   }
 
   async saveSettings(s: AppSettings): Promise<void> {
-    const values: Record<string, string> = { ksga_Delivery: s.delivery, ksga_GraphSignIn: s.graphSignIn, ksga_GraphClientId: s.graphClientId.trim(), ksga_GraphTenantId: s.graphTenantId.trim() || DEFAULT_SETTINGS.graphTenantId, ksga_AllowSend: s.allowSend ? 'yes' : 'no' };
+    const values: Record<string, string> = { ksga_Delivery: s.delivery, ksga_GraphSignIn: s.graphSignIn, ksga_SelectorStyle: s.selector, ksga_GraphClientId: s.graphClientId.trim(), ksga_GraphTenantId: s.graphTenantId.trim() || DEFAULT_SETTINGS.graphTenantId, ksga_AllowSend: s.allowSend ? 'yes' : 'no' };
     const defs = await this.getData(`environmentvariabledefinitions?$select=schemaname,environmentvariabledefinitionid&$expand=environmentvariabledefinition_environmentvariablevalue($select=environmentvariablevalueid)&$filter=startswith(schemaname,'ksga_')`);
     for (const [name, value] of Object.entries(values)) {
       const d = (defs.value as Def[]).find((x) => x.schemaname === name);
@@ -375,34 +394,39 @@ export class XrmRepository extends Repository {
       let categories: string[] = [];
       let ruleWebResource = '';
       let ruleFunction = '';
+      let templateId = '';
+      let action: ButtonAction = 'select';
       try {
         const p = (JSON.parse(String(a.onclickeventjavascriptparameters ?? '[]')) as Def[]).find((x) => x.type === 21);
         const strings = (JSON.parse(String(a.onclickeventjavascriptparameters ?? '[]')) as Def[]).filter((x) => x.type === 21).map((x) => String(x.value ?? ''));
         categories = String(p?.value ?? '').split('|').map((c) => c.trim()).filter(Boolean);
         ruleWebResource = strings[3] ?? '';
         ruleFunction = strings[4] ?? '';
-      } catch {  }
+        templateId = strings[1] ?? '';
+        action = strings[5] === 'open' || strings[5] === 'send' ? strings[5] : 'select';
+      } catch { }
       const appId = String(a._appmoduleid_value ?? '');
       return {
         id: String(a.appactionid), table: String(a.contextvalue ?? ''), appId, appName: apps.find((x) => x.id === appId)?.name ?? appId,
         label: String(a.buttonlabeltext ?? ''), title: String(a.buttontooltiptitle ?? ''), subtitle: String(a.buttontooltipdescription ?? ''), categories, icon: String(a.fonticon ?? '').replace('$webresource:', ''),
-        sequence: Number(a.sequence ?? 0), ruleWebResource, ruleFunction,
+        sequence: Number(a.sequence ?? 0), ruleWebResource, ruleFunction, templateId, action,
       };
     });
   }
 
   async createButton(spec: ButtonSpec): Promise<void> {
     if (!SAFE.test(spec.table)) throw new Error(tr('Nom de table invalide : {0}', spec.table));
-    const wr = await this.getData("webresourceset?$select=webresourceid&$filter=name eq 'ksga_EmailTemplateSelector.js'");
+    const wr = await this.getData("webresourceset?$select=webresourceid&$filter=name eq 'ksga_EmailTemplateButton.js'");
     const wrId = wr.value?.[0]?.webresourceid;
     if (!wrId) throw new Error(tr('La ressource web du sélecteur est introuvable.'));
     const tag = Date.now().toString(36);
+    const uniquename = `ksga_EmailTemplateSelector_${spec.table}_${tag}`;
     const rule = !!(spec.ruleWebResource && spec.ruleFunction);
-    const params = this.buttonParams([spec.categories.join('|'), '', '', rule ? spec.ruleWebResource ?? '' : '', rule ? spec.ruleFunction ?? '' : '']);
+    const params = this.buttonParams([spec.categories.join('|'), spec.templateId ?? '', '', rule ? spec.ruleWebResource ?? '' : '', rule ? spec.ruleFunction ?? '' : '', spec.templateId && spec.action && spec.action !== 'select' ? spec.action : '', uniquename]);
     const body: Def = {
       'AppModuleId@odata.bind': `/appmodules(${spec.appId})`,
       'OnClickEventJavaScriptWebResourceId@odata.bind': `/webresourceset(${wrId})`,
-      uniquename: `ksga_EmailTemplateSelector_${spec.table}_${tag}`, name: `ksga.${spec.table}.EmailTemplateSelector.${tag}`,
+      uniquename, name: `ksga.${spec.table}.EmailTemplateSelector.${tag}`,
       context: 1, contextvalue: spec.table, location: 0, type: 0, sequence: spec.sequence ?? 30, hidden: false, isdisabled: false, visibilitytype: 0,
       buttonlabeltext: spec.label, buttontooltiptitle: spec.title?.trim() || spec.label, buttonaccessibilitytext: spec.label,
       buttontooltipdescription: spec.subtitle?.trim() || 'Choose an email template for this record.',
@@ -432,17 +456,25 @@ export class XrmRepository extends Repository {
     await this.xrm.WebApi.deleteRecord('appaction', id);
   }
 
-  async updateButton(id: string, spec: ButtonSpec): Promise<void> {
+  async updateButton(id: string, spec: ButtonSpec): Promise<boolean> {
     if (!GUID_RE.test(id)) throw new Error(tr('Identifiant (GUID) invalide.'));
-    const cur = await this.getData(`appactions(${id})?$select=onclickeventjavascriptparameters`);
+    const cur = await this.getData(`appactions(${id})?$select=uniquename,onclickeventjavascriptparameters,buttonlabeltext,buttontooltiptitle,buttontooltipdescription,fonticon,sequence`);
     let old: string[] = [];
-    try { old = (JSON.parse(String(cur.onclickeventjavascriptparameters ?? '[]')) as Def[]).filter((x) => x.type === 21).map((x) => String(x.value ?? '')); } catch {  }
+    try { old = (JSON.parse(String(cur.onclickeventjavascriptparameters ?? '[]')) as Def[]).filter((x) => x.type === 21).map((x) => String(x.value ?? '')); } catch { }
     const rule = !!(spec.ruleWebResource && spec.ruleFunction);
-    const params = this.buttonParams([spec.categories.join('|'), old[1] ?? '', old[2] ?? '', rule ? spec.ruleWebResource ?? '' : '', rule ? spec.ruleFunction ?? '' : '']);
+    const key = old[6] || String(cur.uniquename ?? '');
+    const params = this.buttonParams([spec.categories.join('|'), spec.templateId ?? '', old[2] ?? '', rule ? spec.ruleWebResource ?? '' : '', rule ? spec.ruleFunction ?? '' : '', spec.templateId && spec.action && spec.action !== 'select' ? spec.action : '', key]);
+    const label = spec.label;
+    const title = spec.title?.trim() || spec.label;
+    const subtitle = spec.subtitle?.trim() || 'Choose an email template for this record.';
+    const fonticon = `$webresource:${spec.icon}`;
+    const sequence = Math.max(1, Math.round(spec.sequence ?? 30));
+    const needsPublish = !old[6] || String(cur.buttonlabeltext ?? '') !== label || String(cur.buttontooltiptitle ?? '') !== title || String(cur.buttontooltipdescription ?? '') !== subtitle || String(cur.fonticon ?? '') !== fonticon || Number(cur.sequence ?? 0) !== sequence;
     await this.xrm.WebApi.updateRecord('appaction', id, {
-      buttonlabeltext: spec.label, buttontooltiptitle: spec.title?.trim() || spec.label, buttonaccessibilitytext: spec.label, buttontooltipdescription: spec.subtitle?.trim() || 'Choose an email template for this record.',
-      fonticon: `$webresource:${spec.icon}`, sequence: Math.max(1, Math.round(spec.sequence ?? 30)), onclickeventjavascriptparameters: JSON.stringify(params),
+      buttonlabeltext: label, buttontooltiptitle: title, buttonaccessibilitytext: label, buttontooltipdescription: subtitle,
+      fonticon, sequence, onclickeventjavascriptparameters: JSON.stringify(params),
     });
+    return needsPublish;
   }
 
   async setButtonSequence(id: string, sequence: number): Promise<void> {
@@ -503,7 +535,7 @@ export class XrmRepository extends Repository {
 
   async transferList(): Promise<TemplateRow[]> {
     const [t, p] = await Promise.all([
-      this.getData('ksga_emailtemplates?$select=ksga_name,ksga_entityname,ksga_categories,statecode&$orderby=ksga_entityname,ksga_name'),
+      this.getData('ksga_emailtemplates?$select=ksga_name,ksga_entityname,ksga_tags,statecode&$orderby=ksga_entityname,ksga_name'),
       this.getData('ksga_emailtemplateparameters?$select=_ksga_templateid_value'),
     ]);
     const counts = new Map<string, number>();
@@ -515,7 +547,7 @@ export class XrmRepository extends Repository {
       id: String(r.ksga_emailtemplateid).toLowerCase(),
       name: String(r.ksga_name ?? ''),
       entityName: String(r.ksga_entityname ?? ''),
-      categories: String(r.ksga_categories ?? '').split('|').map((c) => c.trim()).filter(Boolean),
+      tags: String(r.ksga_tags ?? '').split('|').map((c) => c.trim()).filter(Boolean),
       state: Number(r.statecode) === 1 ? 1 : 0,
       params: counts.get(String(r.ksga_emailtemplateid).toLowerCase()) ?? 0,
     }));
@@ -621,7 +653,7 @@ export class XrmRepository extends Repository {
     });
     if (!res.ok) {
       let detail = '';
-      try { detail = (await res.json()).error?.message ?? ''; } catch {  }
+      try { detail = (await res.json()).error?.message ?? ''; } catch { }
       throw new Error(detail || tr('Requête refusée ({0})', res.status));
     }
   }
@@ -684,7 +716,7 @@ export class XrmRepository extends Repository {
     });
     if (!res.ok) {
       let detail = '';
-      try { detail = (await res.json()).error?.message ?? ''; } catch {  }
+      try { detail = (await res.json()).error?.message ?? ''; } catch { }
       throw new Error(tr('Requête refusée ({0})', res.status) + (detail ? ' : ' + detail : ''));
     }
     return res.json();
@@ -768,17 +800,35 @@ export class XrmRepository extends Repository {
 
     const root = def.model?.root ?? { fields: [], links: [] };
     const rootInfo = await this.entityInfo(entity);
-    const rootRec = await readNode('record', entity, id, root.fields ?? [], root.links ?? [], [rootInfo.primaryName]);
+    const tableDefs = (def.model?.tables ?? []) as Def[];
+    const parentVias = [...new Set(tableDefs.map((t) => String(t.parent?.via ?? '')).filter((v) => SAFE.test(v)))];
+    const rootRec = await readNode('record', entity, id, root.fields ?? [], root.links ?? [], [rootInfo.primaryName, ...parentVias.map((v) => `_${v}_value`)]);
 
-    for (const t of (def.model?.tables ?? []) as Def[]) {
+    for (const t of tableDefs) {
       const rel = t.relation ?? {};
       if (!SAFE.test(String(rel.entity)) || !SAFE.test(String(rel.lookup))) continue;
+      let ownerId = id;
+      if (t.parent) {
+        const via = String(t.parent.via ?? '');
+        const pid = SAFE.test(via) ? String(rootRec[`_${via}_value`] ?? '') : '';
+        const sameTarget = !t.parent.target || rootRec[`_${via}_value${LOOKUP_ENTITY}`] === t.parent.target;
+        if (!GUID_RE.test(pid) || !sameTarget) {
+          warnings.push(
+            GUID_RE.test(pid)
+              ? tr('Tableau « {0} » : le parent « {1} » n’est pas une table « {2} » pour cet enregistrement, le tableau reste vide.', t.label ?? t.id, via, t.parent.target)
+              : tr('Tableau « {0} » : le champ parent « {1} » est vide pour cet enregistrement, le tableau reste vide.', t.label ?? t.id, via),
+          );
+          tables.set(String(t.id).toLowerCase(), []);
+          continue;
+        }
+        ownerId = pid;
+      }
       const info = await this.entityInfo(rel.entity);
       const fields: string[] = t.fields ?? [];
       const rowLinks: Def[] = t.links ?? [];
       const select = valid([info.primaryId, ...fields, ...rowLinks.map((l) => `_${l.via}_value`)]);
       const j = await getSelect(
-        (s) => `${info.set}?$select=${s.join(',')}&$filter=${encodeURIComponent(`_${rel.lookup}_value eq ${id}`)}&$top=500`,
+        (s) => `${info.set}?$select=${s.join(',')}&$filter=${encodeURIComponent(`_${rel.lookup}_value eq ${ownerId}`)}&$top=500`,
         select,
         tr('Tableau « {0} » ({1})', t.label ?? t.id, rel.entity),
         'row',
@@ -902,9 +952,9 @@ export class LocalRepository extends Repository {
 
   async templates(): Promise<TemplateInfo[]> {
     return [
-      { id: '00000000-0000-0000-0000-000000000001', name: 'Relance offre commerciale (exemple local)', categories: ['Commercial', 'Relance'], description: 'Relance un devis resté sans réponse, avec rappel du montant.', mode: 'check' },
-      { id: '00000000-0000-0000-0000-000000000002', name: 'Remerciement après rendez-vous (exemple local)', categories: ['Client'], description: 'Remercie le contact après un rendez-vous et résume les points convenus.', mode: 'send' },
-      { id: '00000000-0000-0000-0000-000000000003', name: 'Alerte interne (exemple local)', categories: ['Interne'], description: 'Prévient l’équipe : le brouillon est créé et ouvert directement.', mode: 'create' },
+      { id: '00000000-0000-0000-0000-000000000001', name: 'Relance offre commerciale (exemple local)', categories: ['Commercial', 'Relance'], category: 'Commercial', order: 10, description: 'Relance un devis resté sans réponse, avec rappel du montant.', mode: 'check' },
+      { id: '00000000-0000-0000-0000-000000000002', name: 'Remerciement après rendez-vous (exemple local)', categories: ['Client'], category: 'Commercial', order: 20, description: 'Remercie le contact après un rendez-vous et résume les points convenus.', mode: 'send' },
+      { id: '00000000-0000-0000-0000-000000000003', name: 'Alerte interne (exemple local)', categories: ['Interne'], category: '', order: null, description: 'Prévient l’équipe : le brouillon est créé et ouvert directement.', mode: 'create' },
     ];
   }
 
@@ -921,6 +971,10 @@ export class LocalRepository extends Repository {
 
   userName(): string {
     return '';
+  }
+
+  async graphIdentity(): Promise<{ hint: string; objectId: string }> {
+    return { hint: '', objectId: '' };
   }
 
   async tables(): Promise<TableInfo[]> {
@@ -945,8 +999,9 @@ export class LocalRepository extends Repository {
     return [{ id: '1', label: 'Save', sequence: 100100010, ours: false, icon: '' }, { id: '2', label: 'Delete', sequence: 100100065, ours: false, icon: '' }, ...this.localButtons.map((b) => ({ id: b.id, label: b.label, sequence: b.sequence, ours: true, icon: b.icon }))].sort((a, b) => a.sequence - b.sequence);
   }
 
-  async updateButton(id: string, spec: ButtonSpec): Promise<void> {
-    this.localButtons = this.localButtons.map((b) => (b.id === id ? { ...b, label: spec.label, title: spec.title ?? '', subtitle: spec.subtitle ?? '', icon: spec.icon, categories: spec.categories, sequence: spec.sequence ?? b.sequence, ruleWebResource: spec.ruleWebResource ?? '', ruleFunction: spec.ruleFunction ?? '' } : b));
+  async updateButton(id: string, spec: ButtonSpec): Promise<boolean> {
+    this.localButtons = this.localButtons.map((b) => (b.id === id ? { ...b, label: spec.label, title: spec.title ?? '', subtitle: spec.subtitle ?? '', icon: spec.icon, categories: spec.categories, sequence: spec.sequence ?? b.sequence, ruleWebResource: spec.ruleWebResource ?? '', ruleFunction: spec.ruleFunction ?? '', templateId: spec.templateId ?? '', action: spec.action ?? 'select' } : b));
+    return false;
   }
 
   async setButtonSequence(id: string, sequence: number): Promise<void> {
@@ -982,14 +1037,14 @@ export class LocalRepository extends Repository {
   private sampleTemplates(): ExportTemplate[] {
     const doc = JSON.stringify({ schemaVersion: 1, language: 1036, status: 'draft', model: { root: { fields: ['name'] }, params: [] }, subject: [], body: '<p>Bonjour</p>' });
     return [
-      { id: '00000000-0000-0000-0000-0000000000a1', name: 'Opportunité – Suivi (exemple)', description: 'Exemple local', mode: 543210001, entityName: 'opportunity', categories: ['Client', 'Suivi'], state: 0, document: doc, parameters: [{ id: '00000000-0000-0000-0000-0000000000b1', key: 'discount', name: 'Remise', type: 543210006, required: false, sortOrder: 10, state: 0, min: 0, max: 30 }] },
-      { id: '00000000-0000-0000-0000-0000000000a2', name: 'Contact – Bienvenue (exemple)', description: '', mode: 543210000, entityName: 'contact', categories: ['Client'], state: 0, document: doc, parameters: [] },
-      { id: '00000000-0000-0000-0000-0000000000a3', name: 'Compte – Revue (inactif)', description: '', mode: 543210002, entityName: 'account', categories: [], state: 1, document: doc, parameters: [] },
+      { id: '00000000-0000-0000-0000-0000000000a1', name: 'Opportunité – Suivi (exemple)', description: 'Exemple local', mode: 543210001, entityName: 'opportunity', tags: ['Client', 'Suivi'], category: '', order: null, state: 0, document: doc, parameters: [{ id: '00000000-0000-0000-0000-0000000000b1', key: 'discount', name: 'Remise', type: 543210006, required: false, sortOrder: 10, state: 0, min: 0, max: 30 }] },
+      { id: '00000000-0000-0000-0000-0000000000a2', name: 'Contact – Bienvenue (exemple)', description: '', mode: 543210000, entityName: 'contact', tags: ['Client'], category: '', order: null, state: 0, document: doc, parameters: [] },
+      { id: '00000000-0000-0000-0000-0000000000a3', name: 'Compte – Revue (inactif)', description: '', mode: 543210002, entityName: 'account', tags: [], category: '', order: null, state: 1, document: doc, parameters: [] },
     ];
   }
 
   async transferList(): Promise<TemplateRow[]> {
-    return this.sampleTemplates().map((t) => ({ id: t.id, name: t.name, entityName: t.entityName, categories: t.categories, state: t.state, params: t.parameters.length }));
+    return this.sampleTemplates().map((t) => ({ id: t.id, name: t.name, entityName: t.entityName, tags: t.tags, state: t.state, params: t.parameters.length }));
   }
 
   async exportTemplates(ids: string[]): Promise<ExportTemplate[]> {
@@ -1012,7 +1067,7 @@ export class LocalRepository extends Repository {
   transferWriter(): Writer {
     const target = this.transferTarget();
     return {
-      createTemplate: async (id, c) => { this.localStore.set(id, { id, name: String(c['ksga_name']), description: String(c['ksga_description'] ?? ''), mode: Number(c['ksga_mode']), entityName: String(c['ksga_entityname']), categories: String(c['ksga_categories'] ?? '').split('|').filter(Boolean), state: 0, document: (c['ksga_jsontemplate'] as string | null) ?? null, parameters: [] }); },
+      createTemplate: async (id, c) => { this.localStore.set(id, { id, name: String(c['ksga_name']), description: String(c['ksga_description'] ?? ''), mode: Number(c['ksga_mode']), entityName: String(c['ksga_entityname']), tags: String(c['ksga_tags'] ?? '').split('|').filter(Boolean), category: String(c['ksga_categories'] ?? ''), order: (c['ksga_order'] as number | null) ?? null, state: 0, document: (c['ksga_jsontemplate'] as string | null) ?? null, parameters: [] }); },
       updateTemplate: async (id, c) => {
         const t = this.localStore.get(id);
         if (t) this.localStore.set(id, { ...t, name: 'ksga_name' in c ? String(c['ksga_name']) : t.name });
@@ -1027,7 +1082,7 @@ export class LocalRepository extends Repository {
           t.parameters = [...t.parameters, p];
         }
       },
-      updateParam: async () => {  },
+      updateParam: async () => { },
       setState: async (kind, id, state) => {
         if (kind === 'template') { const t = this.localStore.get(id); if (t) this.localStore.set(id, { ...t, state }); }
       },

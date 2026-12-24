@@ -1,0 +1,14 @@
+<environmentvariabledefinition schemaname="ksga_SelectorStyle">
+  <defaultvalue>advanced</defaultvalue>
+  <description default="Template selector style: advanced (list grouped by category, then a check step with preview) or simple (small window with a drop-down, no preview).">
+    <label description="Template selector style: advanced (list grouped by category, then a check step with preview) or simple (small window with a drop-down, no preview)." languagecode="1033" />
+  </description>
+  <displayname default="KSGA – Selector style">
+    <label description="KSGA – Selector style" languagecode="1033" />
+  </displayname>
+  <introducedversion>1.0.0.0</introducedversion>
+  <iscustomizable>1</iscustomizable>
+  <isrequired>0</isrequired>
+  <secretstore>0</secretstore>
+  <type>100000000</type>
+</environmentvariabledefinition>

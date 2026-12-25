@@ -86,4 +86,19 @@ test('un nouveau destinataire est ajouté à la suite', () => {
   assert.deepEqual(T.withRecipient(list, next), [...list, next]);
 });
 
+test('les libellés de l’aperçu de test sont tous traduits', () => {
+  const written = [...read('src/app/test-pane.ts').matchAll(/<span class="k">([^<]*)<\/span>/g)].map((m) => m[1].trim());
+  assert.ok(written.length >= 5, 'libellés de l’aperçu introuvables');
+  assert.deepEqual(written.filter((t) => !/^\{\{ tr\('[^']+'\) \}\}$/.test(t)), []);
+});
+
+test('la colonne des libellés de l’aperçu contient le plus long d’entre eux', () => {
+  const card = read('src/app/test-pane.ts').match(/<div class="card hdr ([\w-]+)"/)?.[1];
+  assert.ok(card, 'l’aperçu n’a pas sa propre largeur de libellés');
+  const rule = read('src/styles.scss').match(new RegExp(`\\.hdr\\.${card} \\.k\\{([^}]*)\\}`))?.[1] ?? '';
+  const width = Number(rule.match(/(?:^|;)width:(\d+)px/)?.[1]);
+  assert.ok(width >= 90, `largeur ${width || 'absente'} : « Enregistrement » demande 84 px`);
+  assert.match(rule, /(?:^|;)flex:none/);
+});
+
 console.log(`\n${passed} test(s) réussi(s)`);

@@ -121,7 +121,7 @@ await test('analyse : identique, modifié, et table non modifiable', async () =>
   const changed = template(1, { name: 'Autre', tags: ['Z'], state: 1 });
   const p = (await T.analyze(file([changed]), t))[0];
   assert.equal(p.action, 'update');
-  assert.deepEqual(p.changes, ['nom', 'catégories', 'état']);
+  assert.deepEqual(p.changes, ['nom', 'tags', 'état']);
   const moved = (await T.analyze(file([template(1, { entityName: 'account' })]), t))[0];
   assert.equal(moved.action, 'error');
 });

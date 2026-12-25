@@ -55,10 +55,10 @@ const GUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
       </div>
 
       @if (rendered(); as r) {
-        <div class="card hdr" style="flex:none">
+        <div class="card hdr result" style="flex:none">
           <div class="hrow"><span class="k">{{ tr('Enregistrement') }}</span><span>{{ recordName() }}</span><span class="hint">{{ store.testId() }}</span></div>
           <div class="hrow"><span class="k">{{ tr('De') }}</span><span>{{ r.from || '—' }}</span></div>
-          <div class="hrow"><span class="k">À</span><span>{{ r.to.length ? r.to.join(', ') : '—' }}</span></div>
+          <div class="hrow"><span class="k">{{ tr('À') }}</span><span>{{ r.to.length ? r.to.join(', ') : '—' }}</span></div>
           @if (r.cc.length) { <div class="hrow"><span class="k">{{ tr('Cc') }}</span><span>{{ r.cc.join(', ') }}</span></div> }
           @if (r.bcc.length) { <div class="hrow"><span class="k">{{ tr('Cci') }}</span><span>{{ r.bcc.join(', ') }}</span></div> }
           <div class="hrow" style="font-size:14px"><span class="k">{{ tr('Objet') }}</span><strong>{{ r.subject }}</strong></div>

@@ -349,4 +349,6 @@ export const DICT_4: Record<string, [string, string, string, string]> = {
   "Préparation de l’e-mail…": ["Preparing the email…", "Preparando el correo…", "A preparar o e-mail…", "Preparazione dell’e-mail…"],
   "Bouton modifié : pris en compte tout de suite.": ["Button updated: applied right away.", "Botón modificado: aplicado de inmediato.", "Botão alterado: aplicado de imediato.", "Pulsante modificato: applicato subito."],
   "Trop de champs invalides pour {0}.": ["Too many invalid fields for {0}.", "Demasiados campos no válidos para {0}.", "Muitos campos inválidos para {0}.", "Troppi campi non validi per {0}."],
+  "tags": ["tags", "etiquetas", "tags", "tag"],
+  "catégorie": ["category", "categoría", "categoria", "categoria"],
 };

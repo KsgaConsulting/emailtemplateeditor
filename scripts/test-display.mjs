@@ -9,7 +9,7 @@ const dir = mkdtempSync(join(tmpdir(), 'ksga-display-'));
 const entry = join(dir, 'entry.ts');
 const out = join(dir, 'display.mjs');
 const source = (name) => JSON.stringify(resolve('src/app', name).replace(/\\/g, '/'));
-writeFileSync(entry, ['block-headers', 'model', 'i18n'].map((n) => `export * from ${source(n)};`).join('\n'));
+writeFileSync(entry, ['block-headers', 'model', 'i18n', 'i18n-dict'].map((n) => `export * from ${source(n)};`).join('\n'));
 await build({ entryPoints: [entry], outfile: out, bundle: true, format: 'esm', platform: 'node', nodePaths: [resolve('node_modules')], logLevel: 'silent' });
 const T = await import(pathToFileURL(out).href);
 
@@ -99,6 +99,14 @@ test('la colonne des libellés de l’aperçu contient le plus long d’entre eu
   const width = Number(rule.match(/(?:^|;)width:(\d+)px/)?.[1]);
   assert.ok(width >= 90, `largeur ${width || 'absente'} : « Enregistrement » demande 84 px`);
   assert.match(rule, /(?:^|;)flex:none/);
+});
+
+test('les champs modifiés annoncés à l’import sont traduits', () => {
+  const src = read('src/app/transfer.ts');
+  const names = src.match(/const names: Record<string, string> = \{([\s\S]*?)\};/)?.[1] ?? '';
+  const labels = new Set([...src.matchAll(/labels\.push\('([^']+)'\)/g), ...names.matchAll(/: '([^']+)'/g)].map((m) => m[1]));
+  assert.ok(labels.size >= 20, 'champs comparés introuvables');
+  assert.deepEqual([...labels].filter((l) => T.DICT[l]?.filter(Boolean).length !== 4), []);
 });
 
 console.log(`\n${passed} test(s) réussi(s)`);

@@ -114,4 +114,12 @@ export const DICT_5: Record<string, [string, string, string, string]> = {
   "vue": ["view", "vista", "exibição", "vista"],
   "maximum proposé": ["maximum offered", "máximo ofrecido", "máximo oferecido", "massimo proposto"],
   "aide": ["hint", "ayuda", "ajuda", "aiuto"],
+  "SI": ["IF", "SI", "SE", "SE"],
+  "SINON SI": ["ELSE IF", "SI NO, SI", "SENÃO SE", "ALTRIMENTI SE"],
+  "TABLEAU": ["TABLE", "TABLA", "TABELA", "TABELLA"],
+  "une ligne par {0}": ["one row per {0}", "una fila por {0}", "uma linha por {0}", "una riga per {0}"],
+  "Condition introuvable : {0}": ["Condition not found: {0}", "Condición no encontrada: {0}", "Condição não encontrada: {0}", "Condizione non trovata: {0}"],
+  "SINON SI : condition introuvable {0}": ["ELSE IF: condition not found {0}", "SI NO, SI: condición no encontrada {0}", "SENÃO SE: condição não encontrada {0}", "ALTRIMENTI SE: condizione non trovata {0}"],
+  "TABLEAU introuvable : {0}": ["TABLE not found: {0}", "TABLA no encontrada: {0}", "TABELA não encontrada: {0}", "TABELLA non trovata: {0}"],
+  "Paramètres généraux": ["Settings", "Configuración", "Configurações", "Impostazioni"],
 };

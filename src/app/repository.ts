@@ -681,7 +681,7 @@ export class XrmRepository extends Repository {
   openSettings(): void {
     void this.xrm.Navigation.navigateTo(
       { pageType: 'webresource', webresourceName: 'ksga_/EmailTemplateEditor/app.html', data: JSON.stringify({ mode: 'settings' }) },
-      { target: 2, position: 1, width: { value: 70, unit: '%' }, height: { value: 90, unit: '%' }, title: tr('Paramètres') },
+      { target: 2, position: 1, width: { value: 70, unit: '%' }, height: { value: 90, unit: '%' }, title: tr('Paramètres généraux') },
     );
   }
 

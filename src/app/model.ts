@@ -386,6 +386,11 @@ export function conditionParts(def: Def, id: string): { logic: string; items: st
   return { logic: c.logic === 'or' ? tr('OU') : tr('ET'), items: rules.map((r) => describeRule(def, r)) };
 }
 
+export function withRecipient(list: Def[], next: Def): Def[] {
+  const key = (r: Def) => (r?.kind === 'address' ? `address:${String(r.value).toLowerCase()}` : `${r?.kind}:${r?.ref}`);
+  return list.some((r) => key(r) === key(next)) ? list : [...list, next];
+}
+
 export function nextConditionId(def: Def): string {
   const taken = new Set<string>([
     ...Object.keys(def?.conditions ?? {}),

@@ -1,14 +1,15 @@
 import { Component, ElementRef, HostListener, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { ConditionDialog, ConditionResult } from './condition-dialog';
 import { Icon } from './icon';
+import { condHeader, elseifHeader, tableHeader } from './block-headers';
 import * as ops from './table-ops';
 import { LinkDialog, LinkResult } from './link-dialog';
-import { CatItem, Def, NAMED_PROPS, buttonStyleOf, catalog, styleButtonTable, conditionParts, esc, labelOf, nextConditionId, nextId } from './model';
+import { CatItem, Def, NAMED_PROPS, buttonStyleOf, catalog, styleButtonTable, esc, labelOf, nextConditionId, nextId, withRecipient } from './model';
 import { Store } from './store';
 import { TableDialog } from './table-dialog';
 import { BackgroundDialog, Bg, bgPaperCss, splitBackground, wrapBackground } from './background';
 import { TagDialog, TagOptionsResult } from './tag-dialog';
-import { tr } from './i18n';
+import { lang, tr } from './i18n';
 
 type Target = 'body' | 'subject';
 
@@ -35,27 +36,6 @@ const TAG_SIZES: Record<string, string> = { '1': '10px', '2': '13px', '3': '16px
 type RcpKey = 'to' | 'cc' | 'bcc';
 
 
-function condHeader(def: Def, id: string): string {
-  const p = conditionParts(def, id);
-  const actions =
-    '<span class="grow"></span>' +
-    `<button type="button" class="mod" data-action="add-elseif" title="${esc(tr('Ajouter une branche « Sinon si » entre « Alors » et « Sinon »'))}">${esc(tr('+ Sinon si'))}</button>` +
-    `<button type="button" class="mod" data-action="edit-cond">${esc(tr('Modifier'))}</button>` +
-    `<button type="button" class="mod" data-action="del-cond" aria-label="${esc(tr('Supprimer la condition'))}">${esc(tr('Supprimer'))}</button>`;
-  if (!p) return `<span>Condition introuvable : ${esc(id)}</span>${actions}`;
-  return '<span>SI</span>' + p.items.map((t, i) => (i ? `<span>${p.logic}</span>` : '') + `<span class="tag am">${esc(t)}</span>`).join('') + actions;
-}
-
-function elseifHeader(def: Def, id: string): string {
-  const p = conditionParts(def, id);
-  const actions =
-    '<span class="grow"></span>' +
-    `<button type="button" class="mod" data-action="edit-elseif">${esc(tr('Modifier'))}</button>` +
-    `<button type="button" class="mod" data-action="del-elseif" aria-label="${esc(tr('Supprimer la branche Sinon si'))}">${esc(tr('Supprimer'))}</button>`;
-  if (!p) return `<span>SINON SI : condition introuvable ${esc(id)}</span>${actions}`;
-  return '<span>SINON SI</span>' + p.items.map((t, i) => (i ? `<span>${p.logic}</span>` : '') + `<span class="tag am">${esc(t)}</span>`).join('') + actions;
-}
-
 function elseifUi(def: Def, id: string): HTMLElement {
   const head = document.createElement('div');
   head.className = 'bh';
@@ -70,20 +50,6 @@ function condBlock(def: Def, id: string): string {
   return (
     `<div data-ksga="if" data-cond="${esc(id)}" class="blk c" contenteditable="false">` +
     `<div class="bh" data-ui>${condHeader(def, id)}</div>${part('then')}${part('else')}</div><p><br></p>`
-  );
-}
-
-function tableHeader(def: Def, id: string): string {
-  const t = (def.model?.tables ?? []).find((x: Def) => x.id === id);
-  const actions =
-    '<span class="grow"></span>' +
-    `<button type="button" class="mod" data-action="edit-table">${esc(tr('Modifier'))}</button>` +
-    `<button type="button" class="mod" data-action="del-table" aria-label="${esc(tr('Supprimer le tableau'))}">${esc(tr('Supprimer'))}</button>`;
-  if (!t) return `<div class="bh" data-ui><span>TABLEAU introuvable : ${esc(id)}</span>${actions}</div>`;
-  const heads = (t.columns ?? []).map((c: Def) => `<th>${esc(c.header ?? c.ref)}</th>`).join('');
-  return (
-    `<div class="bh" data-ui><span>TABLEAU</span><span style="font-weight:450">une ligne par ${esc(t.label ?? t.id)}</span>${actions}</div>` +
-    `<div class="tw" data-ui><table class="ttab"><tr>${heads}</tr></table></div>`
   );
 }
 
@@ -451,10 +417,11 @@ export class EditorPane {
       const def = this.store.def();
       const body = this.bodyEl()?.nativeElement;
       const subj = this.subjEl()?.nativeElement;
+      const language = lang();
       if (!def || !body || !subj) return;
       untracked(() => {
         const b = String(def.body ?? '');
-        const cond = JSON.stringify([def.conditions, def.labels, def.valueLabels, def.model?.tables]);
+        const cond = JSON.stringify([language, def.conditions, def.labels, def.valueLabels, def.model?.tables]);
         if (b !== this.lastBody) {
           const split = splitBackground(b, def);
           this.bg.set(split.bg);
@@ -521,7 +488,7 @@ export class EditorPane {
       input.reportValidity();
       return;
     }
-    this.mutateRcp(key, (l) => [...l, { kind: 'address', value }]);
+    this.mutateRcp(key, (l) => withRecipient(l, { kind: 'address', value }));
     input.value = '';
   }
 
@@ -531,7 +498,7 @@ export class EditorPane {
     sel.value = '';
     if (!ref) return;
     this.store.ensureLabel(ref);
-    this.mutateRcp(key, (l) => [...l, { kind: 'tag', ref }]);
+    this.mutateRcp(key, (l) => withRecipient(l, { kind: 'tag', ref }));
   }
 
 

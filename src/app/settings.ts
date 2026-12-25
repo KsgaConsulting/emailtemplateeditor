@@ -56,8 +56,8 @@ const DELIVERIES: { value: Delivery; title: string; text: string }[] = [
     .opt.on { border-color: #2748c9; background: #f3f6ff; }
     .opt input { margin-top: 3px; width: 17px; height: 17px; }
     .opt b { display: block; margin-bottom: 2px; }
-    .sw { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; }
-    .sw input { width: 18px; height: 18px; margin-top: 2px; }
+    .toggle { display: flex; gap: 12px; align-items: flex-start; font-size: 14px; }
+    .toggle input { width: 18px; height: 18px; margin-top: 2px; }
     .foot { display: flex; align-items: center; gap: 14px; position: sticky; bottom: 0; background: #f4f6fb; padding: 12px 0; z-index: 2; }
     .btable { display: flex; flex-direction: column; border: 1px solid #dfe3eb; border-radius: 10px; overflow: hidden; }
     .brow { display: grid; grid-template-columns: 34px minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 14px; border-top: 1px solid #eef0f5; font-size: 13px; }
@@ -77,7 +77,7 @@ const DELIVERIES: { value: Delivery; title: string; text: string }[] = [
   template: `
     <div class="wrap">
       <header class="top">
-        <h1>{{ tr('Paramètres') }}</h1>
+        <h1>{{ tr('Paramètres généraux') }}</h1>
         <select class="sel" style="height:30px;width:auto" [attr.aria-label]="tr('Langue')" (change)="setLang($any($event.target).value)">
           @for (l of langs; track l.code) { <option [value]="l.code" [selected]="lang() === l.code">{{ l.label }}</option> }
         </select>
@@ -164,7 +164,7 @@ const DELIVERIES: { value: Delivery; title: string; text: string }[] = [
           @if (s().delivery === 'crm' || s().delivery === 'both') {
           <section class="card">
             <h2>{{ tr('Envoi des e-mails') }}</h2>
-            <label class="sw">
+            <label class="toggle">
               <input type="checkbox" [checked]="s().allowSend" (change)="patch({ allowSend: $any($event.target).checked })" />
               <span><strong>{{ tr('Autoriser l’envoi') }}</strong><br><span class="muted">{{ tr('Interrupteur général. Désactivé : les templates « Aperçu, création et envoi » ne créent que le brouillon. À laisser désactivé dans les environnements de développement et de test.') }}</span></span>
             </label>

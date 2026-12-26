@@ -688,7 +688,7 @@ export class EditorPane {
     });
   }
 
-  private insertHtmlAtCaret(el: HTMLElement, html: string, opts: { block?: boolean } = {}): Element | null {
+  private insertHtmlAtCaret(el: HTMLElement, html: string, opts: { block?: boolean; inline?: boolean } = {}): Element | null {
     this.restore(el);
     const sel = window.getSelection();
     if (!sel?.rangeCount) return null;
@@ -712,7 +712,7 @@ export class EditorPane {
     }
     const frag = range.createContextualFragment(html);
     let nodes = Array.from(frag.childNodes);
-    if (range.startContainer === el && nodes.some((n) => n.nodeType === Node.TEXT_NODE || ['SPAN', 'A', 'IMG'].includes(n.nodeName))) {
+    if (!opts.inline && range.startContainer === el && nodes.some((n) => n.nodeType === Node.TEXT_NODE || ['SPAN', 'A', 'IMG'].includes(n.nodeName))) {
       const p = document.createElement('p');
       p.appendChild(frag);
       range.insertNode(p);
@@ -901,11 +901,11 @@ export class EditorPane {
     const label = labelOf(this.store.def() ?? def, ref);
     this.restore(el);
     if (this.target === 'subject') {
-      document.execCommand('insertHTML', false, `<span class="tag" contenteditable="false" data-ref="${esc(ref)}">${esc(label)}</span>&nbsp;`);
+      this.insertHtmlAtCaret(el, `<span class="tag" contenteditable="false" data-ref="${esc(ref)}">${esc(label)}</span>`, { inline: true });
       this.syncSubject();
     } else {
       const id = nextId(editorBodyDef(def, this.bodyEl()?.nativeElement), 't');
-      this.insertHtmlAtCaret(el, `<span data-ksga="tag" data-id="${id}" data-ref="${esc(ref)}" class="tag big" contenteditable="false">${esc(label)}</span>&nbsp;`);
+      this.insertHtmlAtCaret(el, `<span data-ksga="tag" data-id="${id}" data-ref="${esc(ref)}" class="tag big" contenteditable="false">${esc(label)}</span>`);
       this.syncBody();
     }
   }
@@ -1088,7 +1088,7 @@ export class EditorPane {
     }
     this.target = 'body';
     this.restore(el);
-    const ins = this.insertHtmlAtCaret(el, `<a data-ksga="link" data-id="${esc(lid)}" class="tag big" contenteditable="false">${esc(res.label)}</a>&nbsp;`);
+    const ins = this.insertHtmlAtCaret(el, `<a data-ksga="link" data-id="${esc(lid)}" class="tag big" contenteditable="false">${esc(res.label)}</a>`);
     const a = el.querySelector(`[data-ksga="link"][data-id="${lid}"]`) ?? ins;
     if (a instanceof HTMLElement) applyLinkLook(a, res.options);
     this.syncBody();

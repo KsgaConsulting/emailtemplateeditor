@@ -144,7 +144,7 @@ html,body{margin:0;height:100%;background:var(--bg)}
 .tools select.sel{appearance:auto;padding:0 6px}
 .hrow select.sel{width:150px}
 .hrow input.fld{width:170px;color:var(--ink)}
-.hrow .subj{flex:1;min-width:200px;min-height:28px;display:flex;align-items:center;flex-wrap:wrap;gap:4px;outline:none;font-size:14px;line-height:1.9;white-space:pre-wrap}
+.hrow .subj{flex:1;min-width:200px;min-height:28px;display:block;outline:none;font-size:14px;line-height:1.9;white-space:pre-wrap}
 .paper{overflow:auto;outline:none}
 .paper:empty::before{content:'Rédigez le message…';color:#8a93a6}
 .paper [data-ksga=tag],.paper [data-ksga=link]{user-select:all}

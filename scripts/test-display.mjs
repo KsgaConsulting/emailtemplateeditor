@@ -109,4 +109,26 @@ test('les champs modifiés annoncés à l’import sont traduits', () => {
   assert.deepEqual([...labels].filter((l) => T.DICT[l]?.filter(Boolean).length !== 4), []);
 });
 
+test('un champ inséré n’est suivi d’aucune espace', () => {
+  const body = read('src/app/editor-pane.ts').match(/\n  insertTag\(ref: string\): void \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+  const inserted = [...body.matchAll(/`(<span [^`]*)`/g)].map((m) => m[1]);
+  assert.equal(inserted.length, 2, 'insertions dans l’objet et dans le corps introuvables');
+  assert.deepEqual(inserted.filter((html) => !html.endsWith('</span>')), []);
+});
+
+test('le curseur reste utilisable après un champ placé à la fin de l’objet', () => {
+  const body = read('src/app/editor-pane.ts').match(/\n  insertTag\(ref: string\): void \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+  assert.doesNotMatch(body, /execCommand\('insertHTML'/, 'Chrome laisse le curseur dans le champ, où la frappe est perdue');
+  const rule = read('src/styles.scss').match(/\.hrow \.subj\{([^}]*)\}/)?.[1];
+  assert.ok(rule, 'style de l’objet introuvable');
+  assert.doesNotMatch(rule, /display:flex/, 'en flex, le curseur placé après le dernier champ repart au début');
+});
+
+test('un lien inséré n’est suivi d’aucune espace', () => {
+  const body = read('src/app/editor-pane.ts').match(/\n  saveLink\(id: string \| null, res: LinkResult\): void \{([\s\S]*?)\n  \}/)?.[1] ?? '';
+  const inserted = [...body.matchAll(/`(<a [^`]*)`/g)].map((m) => m[1]);
+  assert.equal(inserted.length, 1, 'insertion du lien introuvable');
+  assert.deepEqual(inserted.filter((html) => !html.endsWith('</a>')), []);
+});
+
 console.log(`\n${passed} test(s) réussi(s)`);
